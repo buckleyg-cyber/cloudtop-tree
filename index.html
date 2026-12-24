@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>The Cloudtop Tree</title>
+<meta name="description" content="A fairy adventure up a giant magic tree, with maths and word puzzles, for one player or a family together.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+<canvas id="view" aria-label="Game world"></canvas>
+<div id="hud" hidden>
+  <div id="stats"><b id="lvl" title="Wish-blossoms found">0</b><div><span id="who"></span><i id="xp"><i></i></i></div></div>
+  <div id="goal"><svg id="arrow" viewBox="0 0 24 24"><path d="M12 2l7 18-7-4-7 4z"/></svg><p id="goalText"></p></div>
+  <div id="corner"><span id="purse"><svg viewBox="0 0 24 24"><path d="M12 2c5 4 8 8 8 12a8 8 0 0 1-16 0C4 10 7 6 12 2z"/></svg><b id="coins">0</b></span><button id="menuBtn" aria-label="Open the acorn menu"><svg viewBox="0 0 24 24"><path d="M11 2h2v3c5 .3 8 2.600 8 6H3c0-3.400 3-5.700 8-6V2zM5 13h14c0 5-4 8-7 10-3-2-7-5-7-10z"/></svg></button></div>
+  <div id="stickZone"><div id="stick"><i></i></div></div>
+  <button id="act" hidden></button>
+  <button id="run" class="pad2" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 5l7 7-7 7V5zm9 0l7 7-7 7V5z"/></svg>Fast</button>
+  <div id="wingbar" aria-hidden="true"><i></i></div>
+  <button id="jump"><svg viewBox="0 0 24 24"><path d="M11.300 13C10 7 6 3 2 3c-.6 4 1 8 5 9.500C4.500 13 3.500 15 4 18c3 1.500 6.500 0 7.300-3.500zM12.700 13C14 7 18 3 22 3c.6 4-1 8-5 9.500 2.500.5 3.500 2.500 3 5.500-3 1.500-6.500 0-7.300-3.500z"/></svg>Fly</button>
+</div>
+<div id="banner" hidden></div>
+<div id="toast" role="status"></div>
+<section id="say" hidden></section>
+<section id="panel" hidden></section>
+<section id="title"><div><h1>The Cloudtop Tree</h1><p id="load">Growing the tree…</p><div id="titleBtns"></div></div></section>
+<div id="fade"></div>
+<script src="vendor/three.min.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/story.js"></script>
+<script src="js/art.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="vendor/peerjs.min.js"></script>
+<script src="js/net.js"></script>
+<script>start();</script>
+</body>
+</html>
