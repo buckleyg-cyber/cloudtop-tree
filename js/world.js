@@ -3,8 +3,14 @@
 const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const wob = (x, z) => Math.sin(x * .13 + 1.7) * Math.cos(z * .11) + Math.sin(x * .31 + z * .23) * .4;
 const sstep = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
+// Ground made of tiles, fine in the middle and coarser further out, so big lands stay quick to draw.
+function wideGround(R0, h, colour, inner = 64) {
+  const ax = [], g = new T.Group(); for (let v = 0; v < R0 + 34; v += v < inner ? 1.6 : 2.5) ax.push(v); const A = [...ax.slice(1).reverse().map(v => -v), ...ax], N = A.length - 1, per = Math.ceil(N / 6), H = A.map(x => A.map(z => h(x, z))), k = new T.Color(), C = A.map(() => []);
+  for (let I = 0; I < N; I += per) for (let J = 0; J < N; J += per) { const pos = [], col = []; for (let i = I; i < Math.min(N, I + per); i++) for (let j = J; j < Math.min(N, J + per); j++) for (const t of [[[i, j], [i, j + 1], [i + 1, j]], [[i, j + 1], [i + 1, j + 1], [i + 1, j]]]) { const x = (A[t[0][0]] + A[t[1][0]] + A[t[2][0]]) / 3, z = (A[t[0][1]] + A[t[1][1]] + A[t[2][1]]) / 3; const r = Math.hypot(x, z), soft_ = r > inner - 2; if (r > R0 + 34) continue; if (!soft_) k.set(colour(x, z, h(x, z))); const s = .96 + Math.random() * .07; for (const [a, b] of t) { if (soft_) k.set(C[a][b] ||= colour(A[a], A[b], H[a][b])); pos.push(A[a], H[a][b], A[b]); col.push(k.r * s, k.g * s, k.b * s); } }
+    if (!pos.length) continue; const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); b.setAttribute('color', new T.Float32BufferAttribute(col, 3)); b.computeVertexNormals(); const m = new T.Mesh(b, flat); m.receiveShadow = true; g.add(m); }
+  return g;
+}
 function ground(size, seg, h, colour) {
-  
   const g = new T.PlaneGeometry(size, size, seg, seg).rotateX(-PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, h(p.getX(i), p.getZ(i)));
   const n = g.toNonIndexed(), q = n.attributes.position, c = new Float32Array(q.count * 3), k = new T.Color();
   for (let i = 0; i < q.count; i += 3) { const x = (q.getX(i) + q.getX(i + 1) + q.getX(i + 2)) / 3, z = (q.getZ(i) + q.getZ(i + 1) + q.getZ(i + 2)) / 3; k.set(colour(x, z, h(x, z))); const j = .96 + Math.random() * .07; for (let v = 0; v < 3; v++) c.set([k.r * j, k.g * j, k.b * j], (i + v) * 3); }
@@ -15,8 +21,8 @@ const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Mat
 const pathD = (P, x, z) => Math.min(...P.map(([a, b]) => segD(x, z, a, b)));
 
 const ZI = {
-  tree: { name: 'The Cloudtop Tree', sky: ['#4aa3d8', '#bfe9ee', '#fff0c9'], fog: ['#cfeee6', 80, 250], sun: ['#fff0cf', 2.4], hemi: ['#e2f6ff', '#86a866', 1.8], start: [0, 33], mote: '#fff3a8', scale: [0, 2, 4, 7, 9] },
-  sugar: { name: 'Sugarplum Hills', sky: ['#7cc8f0', '#ffd3e6', '#fff2cf'], fog: ['#ffdcea', 55, 180], sun: ['#fff2dc', 2.3], hemi: ['#fff0f8', '#e0a8c0', 1.9], start: [0, 36], mote: '#ffffff', scale: [0, 4, 7, 9, 12] },
+  tree: { name: 'The Cloudtop Tree', sky: ['#4aa3d8', '#bfe9ee', '#fff0c9'], fog: ['#cfeee6', 70, 205], sun: ['#fff0cf', 2.4], hemi: ['#e2f6ff', '#86a866', 1.8], start: [0, 33], mote: '#fff3a8', scale: [0, 2, 4, 7, 9] },
+  sugar: { name: 'Sugarplum Hills', sky: ['#7cc8f0', '#ffd3e6', '#fff2cf'], fog: ['#ffdcea', 50, 160], sun: ['#fff2dc', 2.3], hemi: ['#fff0f8', '#e0a8c0', 1.9], start: [0, 36], mote: '#ffffff', scale: [0, 4, 7, 9, 12] },
   snow: { name: 'Snowglobe Land', sky: ['#5a8fd0', '#c4e2f6', '#ffe6ee'], fog: ['#dcebf8', 50, 170], sun: ['#fff2ea', 2.2], hemi: ['#e8f3ff', '#a5bbdc', 1.9], start: [0, 38], mote: '#ffffff', snow: 1, scale: [0, 3, 5, 7, 10] },
   isles: { name: 'The Butterfly Isles', sky: ['#4f86d8', '#ffc9b8', '#ffeab8'], fog: ['#ffdccb', 60, 190], sun: ['#ffe6c4', 2.5], hemi: ['#fff2ee', '#c79bb8', 1.9], start: [0, 5], mote: '#fff0f4', scale: [0, 2, 5, 7, 9] },
   moon: { name: 'The Moonpetal Garden', sky: ['#1c1f5a', '#46509c', '#8a80c0'], fog: ['#424a90', 32, 135], sun: ['#cdd8ff', 2], hemi: ['#b9c4ff', '#565294', 1.9], start: [0, 34], mote: '#a8ffe6', stars: 1, scale: [0, 2, 3, 7, 8] },
@@ -41,6 +47,7 @@ function barkMesh() {
 
 function buildZone(id) {
   const info = ZI[id], Z = { id, info, g: grp(), solids: [], plats: [], spots: {}, tick: [], occ: [], coins: [], acorns: [], finds: [], names: [], R: 62, h: () => 0 };
+  const W = WIDE[id], O = W ? wideH(W) : () => 0, IN = (x, z) => W ? 1 - sstep(54, 74, Math.hypot(x, z)) : 1, WP = W ? W.paths : [];
   const rnd = seeded({ tree: 11, sugar: 23, snow: 37, isles: 41, moon: 53 }[id] || 5), S = Z.spots, deco = [], glow = [], deck = [];
   const put = (parts, x, z, s = 1, r = 0, solid = 0, hgt = 5) => { const y = Z.h(x, z); deco.push(...at(parts, x, y - .08, z, s, r)); if (solid) Z.solids.push({ x, z, r: solid, top: y + hgt }); };
   const forest = (n, kinds, clear, w, r0, occ = 3) => { let t = 0; while (n > 0 && t++ < 5000) { const a = rnd() * PI * 2, d = r0 + Math.sqrt(rnd()) * (Z.R + 10 - r0), x = Math.cos(a) * d, z = Math.sin(a) * d; if (near(clear, x, z, 1.6) || Z.path && pathD(Z.path, x, z) < w || Z.h(x, z) < -.7 || Z.solids.some(s => Math.hypot(s.x - x, s.z - z) < s.r + 2.1)) continue; const s = .8 + rnd() * .6; put(kinds[Math.floor(rnd() * kinds.length)], x, z, s, rnd() * 6, .55 * s); Z.occ.push([x, Z.h(x, z) + occ * s, z, 1.7 * s]); n--; } };
@@ -49,11 +56,12 @@ function buildZone(id) {
   const plat = (x, z, top, r, o = {}) => { const p = { x, z, top, r, safe: true, ...o }; Z.plats.push(p); return p; };
   const stool = (x, z, h, r, cap, o = {}) => { const g = Z.h(x, z); deco.push(P('tap', '#fbeedb', x, g + h / 2, z, r * .6, h, r * .6), P('half', cap, x, g + h - .52, z, r * 2, 1.04, r * 2), P('sph', '#fff6e4', x + r * .45, g + h - .07, z + .3, .5, .12, .5), P('sph', '#fff6e4', x - r * .4, g + h - .07, z - .4, .4, .12, .4)); return plat(x, z, g + h - .02, r * .92, o); };
 
+  const K = { Z, S, P, put, deco, glow, plat, stool, lamp, rnd, forest, scatter };
   if (id === 'tree') {
-    Z.R = 64; Z.path = [[[0, 40], [0, 14]], [[0, 20], [22, 16]], [[0, 20], [-24, 10]], [[-24, 10], [-22, -18]], [[22, 16], [26, -14]], [[26, -14], [0, -26]], [[-22, -18], [0, -26]], [[0, 40], [0, 62]]];
+    Z.R = 64; Z.path = [[[0, 40], [0, 14]], [[0, 20], [22, 16]], [[0, 20], [-24, 10]], [[-24, 10], [-22, -18]], [[22, 16], [26, -14]], [[26, -14], [0, -26]], [[-22, -18], [0, -26]], [[0, 40], [0, 62]], ...WP];
     const pond = (x, z) => Math.hypot(x + 30, z - 27); Z.trunk = TR;
-    Z.h = (x, z) => { const r = Math.hypot(x, z); return wob(x, z) * .7 * sstep(12, 30, r) + Math.max(0, r - 58) * .42 - 1.5 * sstep(8.5, 5, pond(x, z)); };
-    Z.g.add(ground(210, 130, Z.h, (x, z, y) => pathD(Z.path, x, z) < 1.7 + wob(x * 3, z * 3) * .3 ? '#e6cb96' : pond(x, z) < 7.6 ? '#dcc89a' : wob(x * 2, z * 2) > .3 ? '#86cb6a' : '#6fb964')); Z.water = { y: -.55, c: '#6fd4dc', r: 8.4, x: -30, z: 27 };
+    Z.h = (x, z) => { const r = Math.hypot(x, z); return wob(x, z) * .7 * sstep(12, 30, r) * IN(x, z) + O(x, z) - 1.5 * sstep(8.5, 5, pond(x, z)); };
+    Z.g.add(wideGround(W.R, Z.h, (x, z, y) => W.tint(x, z) || pathD(Z.path, x, z) < (Math.hypot(x, z) > 62 ? 2.4 : 1.7) + wob(x * 3, z * 3) * .3 ? '#e6cb96' : pond(x, z) < 7.6 ? '#dcc89a' : wob(x * 2, z * 2) > .3 ? '#86cb6a' : '#6fb964')); Z.water = { y: -.55, c: '#6fd4dc', r: 8.4, x: -30, z: 27 };
     Z.g.add(barkMesh());
     // the winding way up: toadstool shelves, leaf pads and planks, each held up by a branch
     for (const s of STEPS) {
@@ -97,9 +105,9 @@ function buildZone(id) {
     [[2.6, 34, PI], [-2.6, 27, 0], [12, 17, 0], [-13, 13, PI], [-21, -8, 0], [24, 2, PI]].forEach(a => lamp(...a));
   }
   if (id === 'sugar') {
-    Z.path = [[[0, 42], [0, 18]], [[0, 18], [-16, 4]], [[0, 18], [18, 6]], [[-16, 4], [0, -26]], [[18, 6], [0, -26]]]; const riv = (x, z) => Math.abs(z + 6 - Math.sin(x * .09) * 6 - 2);
-    Z.h = (x, z) => { const r = Math.hypot(x, z); return (Math.sin(x * .1) * Math.cos(z * .12) + 1) * 1.6 * sstep(2, 13, pathD(Z.path, x, z)) + Math.max(0, r - 56) * .5 - 0 * riv(x, z); };
-    Z.g.add(ground(190, 120, Z.h, (x, z, y) => pathD(Z.path, x, z) < 1.9 ? '#fff0d2' : y > 1.9 ? '#ffc4dc' : wob(x * 2, z * 2) > .25 ? '#c2f0d6' : '#aee8cc'));
+    Z.path = [[[0, 42], [0, 18]], [[0, 18], [-16, 4]], [[0, 18], [18, 6]], [[-16, 4], [0, -26]], [[18, 6], [0, -26]], ...WP]; const riv = (x, z) => Math.abs(z + 6 - Math.sin(x * .09) * 6 - 2);
+    Z.h = (x, z) => { const r = Math.hypot(x, z); return (Math.sin(x * .1) * Math.cos(z * .12) + 1) * 1.6 * sstep(2, 13, pathD(Z.path, x, z)) * IN(x, z) + O(x, z); };
+    Z.g.add(wideGround(W.R, Z.h, (x, z, y) => W.tint(x, z) || pathD(Z.path, x, z) < 2.1 ? '#fff0d2' : y > 1.9 ? '#ffc4dc' : wob(x * 2, z * 2) > .25 ? '#c2f0d6' : '#aee8cc'));
     S.exit = { x: 6, z: 42 }; S.npc = { x: -5, z: 20 }; S.boss = { x: 0, z: -34 }; 
     [[-17, 1, '#ff9ccb', '#d8a060'], [19, 9, '#a8e0ff', '#e0b070'], [-12, -20, '#ffe48a', '#c98a58'], [16, -18, '#c9a8ff', '#e0a8b0']].forEach(([x, z, a, b]) => put(PROPS.cupcake(a, b), x, z, 1.5, 0, 2.4, 6));
     // jellies to bounce on
@@ -110,33 +118,33 @@ function buildZone(id) {
     for (const [x, z, r] of [[2.8, 30, PI], [-3, 24, 0], [-14, 9, 0], [14, 10, PI], [-6, -22, 0], [6, -24, PI]]) lamp(x, z, r, '#ff9ccb');
   }
   if (id === 'snow') {
-    const land = (x, z) => (wob(x, z) * .5 * sstep(3, 12, Math.abs(x)) + Math.max(0, Math.hypot(x, z) - 56) * .5) * sstep(0, 7, z > 0 ? z - 15 : -13.7 - z); Z.h = (x, z) => z > -11.3 && z < 12.6 ? -3.4 : land(x, z);
-    deco.push(P('box', '#d6e9f8', 0, -1.98, 13.85, 190, 4, 2.5), P('box', '#d6e9f8', 0, -1.98, -12.55, 190, 4, 2.5)); Z.g.add(ground(190, 120, (x, z) => z > -12.2 && z < 13.4 ? -3.4 : land(x, z), (x, z, y) => y < -.6 ? '#5c97c8' : wob(x * 2, z * 2) > .35 ? '#e2ecf9' : '#f6f9fe'));
-    Z.water = { y: -.7, c: '#4f9fd4', r: 100, x: 0, z: 0 }; Z.kill = -1.6; S.exit = { x: 6, z: 42 }; S.npc = { x: 6, z: 24 }; S.shore = { x: 0, z: -13, y: 0 }; S.boss = { x: 0, z: -32 };
+    const land = (x, z) => (wob(x, z) * .5 * sstep(3, 12, Math.abs(x)) * IN(x, z) + O(x, z)) * sstep(0, 7, z > 0 ? z - 15 : -13.7 - z); Z.h = (x, z) => z > -11.3 && z < 12.6 ? -3.4 : land(x, z);
+    deco.push(P('box', '#d6e9f8', 0, -1.98, 13.85, 400, 4, 2.5), P('box', '#d6e9f8', 0, -1.98, -12.55, 400, 4, 2.5)); Z.g.add(wideGround(W.R, (x, z) => z > -12.2 && z < 13.4 ? -3.4 : land(x, z), (x, z, y) => y > -.5 && (W.tint(x, z) || pathD(WP, x, z) < 2.3 && '#d5def2') || y < -.6 ? '#5c97c8' : wob(x * 2, z * 2) > .35 ? '#e2ecf9' : '#f6f9fe'));
+    Z.water = { y: -.7, c: '#4f9fd4', r: 190, x: 0, z: 0 }; Z.kill = -1.6; S.exit = { x: 6, z: 42 }; S.npc = { x: 6, z: 24 }; S.shore = { x: 0, z: -13, y: 0 }; S.boss = { x: 0, z: -32 };
     Z.tiles = []; for (let r = 0; r < 7; r++) for (let c = 0; c < 5; c++) { const x = (c - 2) * 3.5, z = 11 - r * 3.4, m = merge([P('hex', '#eaf8ff', 0, -.25, 0, 2.9, .5, 2.9), P('hex', '#8cc8ea', 0, -.6, 0, 2.6, .4, 2.6)]); m.position.set(x, 0, z); Z.g.add(m); const t = { r, c, m, sunk: 0, n: 0 }; t.p = plat(x, z, 0, 1.45, { safe: false, tile: t, on: () => !t.sunk }); Z.tiles.push(t); }
-    const dome = new T.Mesh(new T.SphereGeometry(74, 40, 20, 0, PI * 2, 0, PI / 2), new T.MeshBasicMaterial({ color: '#e8f8ff', transparent: true, opacity: .13, side: T.DoubleSide, depthWrite: false, fog: false })); Z.g.add(dome); for (let i = 0; i < 5; i++) glow.push(P('sph', '#ffffff', -40 + i * 5, 52 + i * 2.4, -38 - i, 5, .7, 1.4, 0, .7, .4));
+    const dome = new T.Mesh(new T.SphereGeometry(182, 40, 20, 0, PI * 2, 0, PI / 2), new T.MeshBasicMaterial({ color: '#e8f8ff', transparent: true, opacity: .13, side: T.DoubleSide, depthWrite: false, fog: false })); Z.g.add(dome); for (let i = 0; i < 5; i++) glow.push(P('sph', '#ffffff', -40 + i * 5, 52 + i * 2.4, -38 - i, 5, .7, 1.4, 0, .7, .4));
     put(PROPS.house('#ffffff', '#ffe9d8', '#c0405a'), 15, 28, 1, -1.9, 3, 5.2); put(PROPS.house('#eaf4ff', '#ffe9d8', '#3f7ab0'), -16, 26, .95, 1.6, 2.9, 5.2); put(PROPS.house('#ffffff', '#ffe9d8', '#4f9a68'), -17, -24, .95, .9, 2.9, 5.2);
     for (const [x, z] of [[-7, 33], [9, 33]]) put([P('sph', '#fff', 0, .9, 0, 2, 1.8, 2), P('sph', '#fff', 0, 2.3, 0, 1.4), P('sph', '#fff', 0, 3.3, 0, 1), P('cone', '#f08a3a', 0, 3.3, .7, .2, .6, .2, PI / 2), P('sph', '#222', -.2, 3.5, .45, .12), P('sph', '#222', .2, 3.5, .45, .12), P('ring', '#e8405a', 0, 2.85, 0, 1.1, 1.1, 3, PI / 2)], x, z, .9, x > 0 ? -.5 : .5, 1, 3.4);
-    Z.acorns = [[15, 7.4, 28], [-38, 1.6, 26], [36, 1.6, -26], [-17, 7.4, -24]]; const clear = [[0, 41, 9], [6, 24, 5], [0, -32, 13], [0, 0, 1], [15, 28, 5], [-16, 26, 5], [-17, -24, 5]]; Z.path = [[[0, 44], [0, 14]], [[0, -13], [0, -30]]];
+    Z.acorns = [[15, 7.4, 28], [-38, 1.6, 26], [36, 1.6, -26], [-17, 7.4, -24]]; const clear = [[0, 41, 9], [6, 24, 5], [0, -32, 13], [0, 0, 1], [15, 28, 5], [-16, 26, 5], [-17, -24, 5]]; Z.path = [[[0, 44], [0, 14]], [[0, -13], [0, -30]], ...WP];
     forest(105, [PROPS.pine('#e6f0fa', '#cfe0f2'), PROPS.pine('#5f9a98', '#e6f0fa'), PROPS.pine('#e6f0fa', '#f0c4d8')], clear, 3.4, 8); scatter(50, (x, z) => { if (Math.abs(z) > 17) put(PROPS.crystal(['#9fe0ff', '#c4b8ff', '#ffc4dc'][Math.floor(rnd() * 3)]), x, z, .6 + rnd() * .6, rnd() * 6, .6); }, clear); [[4, 37, 0], [-3, 21, PI], [-4, -18, PI], [5, -22, 0]].forEach(a => lamp(...a));
   }
   if (id === 'isles') {
     Z.R = 999; Z.h = () => -999; Z.hh = 1; Z.kill = -16; const top = (x, z) => { let t = -999; for (const p of Z.plats) if (Math.hypot(x - p.x, z - p.z) < p.r) t = Math.max(t, p.top); return t; };
     const isl = (x, z, y, r) => { const rich = r > 3, p = plat(x, z, y, r, { safe: rich }), m = merge(PROPS.island(r, rich ? '#8fd486' : '#fff0f6', rich ? '#c08a9a' : '#ffd6e6', rich ? r * 1.1 : 1.4)); m.position.set(x, y, z); Z.g.add(m); return p; }, I = [isl(0, 0, 0, 11)];
     for (let i = 0; i < 8; i++) { const a = i * PI / 4; I.push(isl(Math.sin(a) * 27, Math.cos(a) * 27, 1.5 + (i % 4) * 1.6, 5.2)); isl(Math.sin(a + PI / 8) * 26.5, Math.cos(a + PI / 8) * 26.5, 1.6 + ((i % 4) + ((i + 1) % 4)) * .8, 1.7); isl(Math.sin(a) * 16, Math.cos(a) * 16, .7 + (i % 4) * .8, 1.7); }
-    isl(0, -36, 2.4, 1.9); I.push(isl(0, -51, 3, 10.5));
+    K.isl = isl; isl(0, -36, 2.4, 1.9); I.push(isl(0, -51, 3, 10.5));
     const putc = (parts, x, z, s = 1, r = 0, sol = 0, hg = 5) => { const y = top(x, z); deco.push(...at(parts, x, y - .05, z, s, r)); if (sol) Z.solids.push({ x, z, r: sol, bot: y - 2, top: y + hg }); };
     S.exit = { x: 5.5, z: 7 }; S.npc = { x: -5, z: -2 }; S.start = { x: 0, z: -7.5 }; S.boss = { x: 0, z: -54 };
     Z.rings = [...[4, 3, 2, 1, 8, 7, 6, 5].map(i => I[i])].map((p, i) => [p.x, p.top + 2.6 + (i % 2) * 1.2, p.z]); const c3 = ['#ff8fb8', '#ffd24a', '#7fd8e8', '#b48aff'];
     Z.ringM = Z.rings.map((r, i) => { const g = grp(...r, new T.Mesh(new T.TorusGeometry(1.9, .2, 9, 30), new T.MeshBasicMaterial({ color: c3[i % 4], transparent: true }))); g.rotation.y = Math.atan2(r[2], -r[0]) + PI / 2 + PI / 2; Z.g.add(g); return g; });
     putc(PROPS.house('#ffb040', '#fbeedb', '#c04a6a'), -6.5, 4, .7, 1.2, 2.1, 6); Z.acorns = [[Z.rings[2][0], I[2].top + 7, Z.rings[2][2]], [I[6].x * 1.12, I[6].top + 1, I[6].z * 1.12], [0, 9, 0], [7, 4.2, -56]];
     for (const p of I) { const n = p.r > 8 ? 6 : 2; for (let i = 0; i < n; i++) { const a = rnd() * 6.28, d = p.r * .8, x = p.x + Math.cos(a) * d, z = p.z + Math.sin(a) * d; if (Math.abs(x) < 3.4 && p.r > 8 || Object.values(S).some(s => Math.hypot(s.x - x, s.z - z) < 3.5) || Z.solids.some(s => Math.hypot(s.x - x, s.z - z) < s.r + 1.3)) continue; putc(PROPS.bigflower(['#ff9ccb', '#ffd24a', '#b9a2ff', '#ff9a6a'][i % 4]), x, z, 1 + rnd() * .5, 0, .25); } for (let i = 0; i < p.r * 3; i++) { const a = rnd() * 6.28, d = p.r * Math.sqrt(rnd()) * .9; putc(PROPS.flower(['#fff', '#ffb0d0', '#ffe066', '#b48aff'][i % 4]), p.x + Math.cos(a) * d, p.z + Math.sin(a) * d, 1.5); } for (let i = 0; i < (p.r > 8 ? 5 : 2); i++) { const a = rnd() * 6.28, d = p.r * .55; Z.coins.push([p.x + Math.cos(a) * d, p.top + .8, p.z + Math.sin(a) * d]); } }
-    const puff = []; for (let i = 0; i < 46; i++) { const a = rnd() * 6.28, d = 44 + rnd() * 80, y = -26 + rnd() * 16 + (d > 80 ? rnd() * 40 : 0), s = 7 + rnd() * 9; for (let k = 0; k < 4; k++) puff.push(P('ico', k % 2 ? '#fff4f0' : '#ffe2dc', Math.cos(a) * d + (k - 1.5) * s * .6, y + k % 2 * s * .15, Math.sin(a) * d - 20 + rnd() * 4, s, s * .6, s)); } Z.g.add(merge(puff, soft, false));
+    const puff = []; for (let i = 0; i < 46; i++) { const a = rnd() * 6.28, d = 44 + rnd() * 80, y = -26 + rnd() * 16 + (d > 80 ? rnd() * 40 : 0), s = 7 + rnd() * 9; if (y > -13 && (W.places.some(p => Math.hypot(p.x - Math.cos(a) * d, p.z - Math.sin(a) * d + 18) < 38) || Math.min(Math.abs(Math.cos(a) * d), Math.abs(Math.sin(a) * d - 18)) < 20)) continue; for (let k = 0; k < 4; k++) puff.push(P('ico', k % 2 ? '#fff4f0' : '#ffe2dc', Math.cos(a) * d + (k - 1.5) * s * .6, y + k % 2 * s * .15, Math.sin(a) * d - 20 + rnd() * 4, s, s * .6, s)); } Z.g.add(merge(puff, soft, false));
     for (let i = 0; i < 16; i++) { const g = grp(), w = makeWings('Butterfly', FLOWERS[i % 4]); w.position.set(0, 0, 0); g.add(w, merge([P('cap', '#4a2a3a', 0, -.05, 0, .14, .7, .14)], soft)); const r = 12 + i * 1.7, v = .12 + i % 5 * .03, y = 5 + i % 6 * 1.7, s = i < 3 ? 1.9 : .7; g.scale.setScalar(s); Z.g.add(g); Z.tick.push(t => { const a = t * v + i * 2.1; g.position.set(Math.sin(a) * r, y + Math.sin(t + i) * .8, Math.cos(a) * r); g.rotation.set(-1.0, a + PI / 2, 0, 'YXZ'); const f = Math.sin(t * (9 - s * 2) + i) * .8; w.userData.sides[0].rotation.y = f; w.userData.sides[1].rotation.y = -f; }); }
   }
   if (id === 'moon') {
-    Z.path = [[[0, 40], [0, 20]], [[0, 20], [-20, 8]], [[0, 20], [20, 6]], [[-20, 8], [0, -8]], [[20, 6], [0, -8]], [[0, -8], [0, -34]]]; const pond = (x, z) => Math.hypot(x, z - 7);
-    Z.h = (x, z) => wob(x, z) * .6 * sstep(2, 8, pathD(Z.path, x, z)) + Math.max(0, Math.hypot(x, z) - 56) * .45 - 1.5 * sstep(8, 5, pond(x, z)); Z.g.add(ground(190, 120, Z.h, (x, z) => pathD(Z.path, x, z) < 1.8 + wob(x * 3, z * 3) * .3 ? '#a2a0d4' : wob(x * 2, z * 2) > .3 ? '#47789a' : '#3d678c')); Z.water = { y: -.55, c: '#b4e0ff', r: 8, x: 0, z: 7 };
+    Z.path = [[[0, 40], [0, 20]], [[0, 20], [-20, 8]], [[0, 20], [20, 6]], [[-20, 8], [0, -8]], [[20, 6], [0, -8]], [[0, -8], [0, -34]], ...WP]; const pond = (x, z) => Math.hypot(x, z - 7);
+    Z.h = (x, z) => wob(x, z) * .6 * sstep(2, 8, pathD(Z.path, x, z)) * IN(x, z) + O(x, z) - 1.5 * sstep(8, 5, pond(x, z)); Z.g.add(wideGround(W.R, Z.h, (x, z) => W.tint(x, z) || pathD(Z.path, x, z) < 1.8 + wob(x * 3, z * 3) * .3 ? '#a2a0d4' : wob(x * 2, z * 2) > .3 ? '#47789a' : '#3d678c')); Z.water = { y: -.55, c: '#b4e0ff', r: 8, x: 0, z: 7 };
     S.exit = { x: -6, z: 41 }; S.npc = { x: 5, z: 27 }; S.bells = { x: 0, z: -9 }; S.boss = { x: 0, z: -34 };
     FLOWERS.forEach((c, i) => { const a = PI * (.2 + i * .2), x = Math.cos(a) * 6, z = -11 - Math.sin(a) * 5; put(PROPS.bell(c), x, z, 1.7, 0, .4, 5); glow.push(...at([P('sph', c, .62, 1.62, 0, .5)], x, Z.h(x, z), z, 1.7)); });
     Z.finds = [[-34, 1.2, 18], [36, 1.2, 14], [-27, 1.2, -18], [30, 4.6, -16], [-6, 1.2, 46]]; stool(30, -16, 3.2, 2, '#8f7ae0'); stool(27, -12.5, 1.6, 1.7, '#5fc0d8'); Z.acorns = [[-42, 1.4, 0], [18, 1.4, 44], [0, 6, 7], [14, 1.4, -44]];
@@ -145,6 +153,7 @@ function buildZone(id) {
     scatter(120, (x, z) => { const c = ['#7ff0d8', '#ff9ad0', '#9fb4ff', '#ffe08a'][Math.floor(rnd() * 4)], s = .5 + rnd() * .8; put([P('tap', '#d8dcff', 0, .5, 0, .3, 1, .3)], x, z, s); glow.push(...at([P('half', c, 0, .85, 0, 1.3, 1, 1.3)], x, Z.h(x, z) - .08, z, s)); }, [[0, 7, 8]]);
     scatter(26, (x, z) => { const c = FLOWERS[Math.floor(rnd() * 4)], s = 1 + rnd(), y = Z.h(x, z); put([P('cap', '#4a8a8a', 0, .9, 0, .14, 1.4, .14)], x, z, s, 0, .2); glow.push(...at([0, 1, 2, 3, 4, 5].map(i => P('sph', c, Math.cos(i * 1.05) * .5, 1.9, Math.sin(i * 1.05) * .5, .75, .2, .45, 0, -i * 1.05, .5)).concat(P('sph', '#fff', 0, 1.95, 0, .4)), x, y, z, s)); }, clear); [[3, 34, 0], [-4, 23, PI], [3, -20, 0], [-3, -26, PI]].forEach(a => lamp(...a, '#a8f0ff'));
   }
+  if (W) wideBuild(id, W, K);
   if (info.room !== undefined) {
     const n = info.room, [, wall, wood, acc] = ROOMS[n]; Z.R = 6.3; Z.room = 1; S.exit = { x: 0, z: 6.2, y: 0 }; S.keeper = { x: 0, z: -2.6 };
     const cyl = new T.Mesh(new T.CylinderGeometry(7.4, 7.4, 6.4, 28, 1, true).translate(0, 3.2, 0), new T.MeshLambertMaterial({ color: wall, side: T.BackSide })); Z.g.add(cyl);
@@ -161,9 +170,9 @@ function buildZone(id) {
   Z.top = (x, z, y = 999) => { let f = Z.h(x, z); for (const p of Z.plats) if (p.top <= y + .6 && p.top > f && Math.hypot(x - p.x, z - p.z) < p.r) f = p.top; return f; };
   for (const k in S) if (S[k].y === undefined) S[k].y = Z.top(S[k].x, S[k].z);
   for (const l of [Z.finds, Z.acorns]) for (const f of l) f[1] = Math.max(f[1], Z.top(f[0], f[2], f[1]) + 1);
-  if (!Z.room && !Z.coins.length) scatter(46, (x, z) => { if (Math.hypot(x, z) < Z.R - 8 && (id !== 'tree' || Math.hypot(x, z) > 14)) Z.coins.push([x, Z.h(x, z) + .8, z]); });
+  if (!Z.room && !Z.coins.length) scatter(W ? 120 : 46, (x, z) => { if (Math.hypot(x, z) < Z.R - 8 && (id !== 'tree' || Math.hypot(x, z) > 14)) Z.coins.push([x, Z.h(x, z) + .8, z]); });
   if (id === 'tree') STEPS.forEach((s, i) => { if (i % 2 === 0 && i !== 6) Z.coins.push([s.x, s.top + .9, s.z]); });
-  if (deck.length) Z.g.add(merge(deck, soft)); if (deco.length) Z.g.add(mergeChunks(deco, flat)); if (glow.length) Z.g.add(mergeChunks(glow, glowMat, false, 80));
+  if (deck.length) Z.g.add(merge(deck, soft)); if (deco.length) { const g = mergeChunks(deco, flat); Z.far = [...g.children]; Z.g.add(g); } if (glow.length) { const g = mergeChunks(glow, glowMat, false, 60); if (Z.far) Z.far.push(...g.children); Z.g.add(g); } for (const m of Z.far || []) m.geometry.computeBoundingSphere();
   if (Z.water) { const w = new T.Mesh(new T.CircleGeometry(Z.water.r, 40).rotateX(-PI / 2), new T.MeshLambertMaterial({ color: Z.water.c, transparent: true, opacity: .8 })); w.position.set(Z.water.x, Z.water.y, Z.water.z); Z.g.add(w); }
   // sky, stars and drifting motes
   const sg = new T.SphereGeometry(280, 32, 20), sp = sg.attributes.position, sc = new Float32Array(sp.count * 3), [c0, c1, c2] = info.sky.map(c => new T.Color(c)), k = new T.Color();

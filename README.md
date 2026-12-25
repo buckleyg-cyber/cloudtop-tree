@@ -1,6 +1,6 @@
 # The Cloudtop Tree
 
-A fairy adventure up a giant magic tree, with maths, word and general knowledge puzzles at three levels (about Years 1 to 6). Play alone, or with family on several devices at once. It runs in a browser, on a tablet, phone or computer.
+A fairy adventure up a giant magic tree, with maths, word and general knowledge puzzles at three levels (about Years 1 to 6). There are seven lands to explore, with 32 places to find, neighbours to help, a map and 56 golden acorns. Play alone, or with family on several devices at once. It runs in a browser, on a tablet, phone or computer.
 
 ## Playing together
 
@@ -8,6 +8,10 @@ A fairy adventure up a giant magic tree, with maths, word and general knowledge 
 2. On each of the others, tap the same button, type the code and choose **Join**. This only has to be done once.
 
 Up to eight devices can share a code. Everybody keeps their own story, question level and petals. Players can only send ready-made phrases, and only people with the code can join. Do not put a family code in this repository.
+
+## Questions
+
+Over 80 topics across maths, English and general knowledge. Many are hands-on: turning a clock, paying with coins, sorting into baskets, building words from letters, sliding along a number line, colouring fractions, plotting coordinates and matching pairs. Every question allows two tries and explains the answer.
 
 ## How it works
 

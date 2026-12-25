@@ -463,7 +463,7 @@ SKILLS.spell.make = lv => {
   return { q: `${clue.replace('_', '_____')}\nFill the gap: ${word.slice(0, at)} _ _ ${word.slice(at + 2)}`, a, wrong: shuffle(wrong), why: `The word is ${word}. Spell it out: ${word.split('').join('-')}.`, say: `${clue.replace('_', word)} Which two letters are missing from ${word}?` };
 };
 const TOPIC = { maths: 'Number magic', english: 'Word magic', world: 'Wonder magic' }; let lastKey = '';
-return { TOPIC, make(area, lv, short) {
+return { TOPIC, WORDS, deal, rowsOf, make(area, lv, short) {
   if (lv < 1) return { topic: TOPIC[area], ...pickOne(LITTLE[area])() };
   const l = Math.min(3, lv); let ks = Object.keys(SKILLS).filter(k => SKILLS[k].area === area && (!short || area !== 'maths' || SKILLS[k].short)); if (ks.length > 1) ks = ks.filter(k => k !== lastKey); const k = lastKey = pickOne(ks);
   return { topic: SKILLS[k].name, ...SKILLS[k].make(l) };

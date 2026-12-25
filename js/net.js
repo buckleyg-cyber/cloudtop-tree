@@ -92,7 +92,7 @@ const NET = {
     if (p.trail && p.sp > 3 && Math.random() < .35) burst(o.x, o.y + .5, o.z, p.trail === 'trailstar' ? '#ffe066' : pick(['#ff7fa8', '#ffb35a', '#ffe66a', '#8ff0a0', '#7fd8ff', '#b79aff']), 1, .8);
     if (p.bub && (p.bt -= dt) < 0) NET.unbubble(p);
     if (p.lm) { const l = p.lp, a = p.r + PI / 2; const t = k === 1 ? 1 : Math.min(1, dt * 5); l.x += (o.x + Math.sin(a) * 1.25 - l.x) * t; l.y += (o.y + 1.75 + Math.sin(clock * 2.4 + 1) * .16 - l.y) * t; l.z += (o.z + Math.cos(a) * 1.25 - l.z) * t; p.lm.position.copy(l); p.lm.rotation.y = m.rotation.y; animHero(p.lm, dt, 0, true, false, { flap: 1 }); }
-    if (p.fight && !foes.length) { if (!p.mud) { p.mud = makeMuddle({ bakery: 'sugar', sugar: 'sugar', snow: 'snow', isles: 'isles', moon: 'moon' }[Z.id] || 'wood', p.big); scene.add(p.mud); } p.mud.position.set(p.x, p.y, p.tz - (p.big ? 6.4 : 4.6)); animMuddle(p.mud, dt); } else NET.unmud(p);
+    if (p.fight && !foes.some(f => f.m.visible && Math.hypot(f.m.position.x - p.x, f.m.position.z - p.tz + (p.big ? 6.4 : 4.6)) < 3)) { if (!p.mud) { p.mud = makeMuddle({ bakery: 'sugar', sugar: 'sugar', snow: 'snow', isles: 'isles', moon: 'moon' }[Z.id] || 'wood', p.big); scene.add(p.mud); } p.mud.position.set(p.x, p.y, p.tz - (p.big ? 6.4 : 4.6)); animMuddle(p.mud, dt); } else NET.unmud(p);
   },
   tick(dt) {
     if (playing && !slide && NET.moveT > 0) { NET.moveT -= dt; if (me.sp > 1 || me.air > 0) NET.moveT = 0; NET.pose(hero, NET.moveT > 0 ? NET.move : ''); }
@@ -111,7 +111,7 @@ const NET = {
   async menu() { if (busy || !playing || slide) return; if (!NET.live().length) return withPanel(NET.page); const i = await talk('', 'What would you like to do?', ['Say something', 'Race to the top', 'Family code', 'Close']); if (i === 0) return NET.sayMenu(); if (i === 1) return NET.race(); if (i === 2) return withPanel(NET.page); },
   async sayMenu() { if (busy) return; const i = await talk('', 'What would you like to say?', [...SAYS, 'Never mind']); if (i >= SAYS.length) return; NET.send({ k: 'say', i }); if (MOVES[i]) { NET.move = MOVES[i]; NET.moveT = 5; } toast(`You: ${SAYS[i]}`); },
   async friend(u) { const p = NET.pals.get(u); if (!p) return; const o = [['Fly to them', () => NET.visit(u)], ['Say something', NET.sayMenu], ['Close', () => { }]]; if (NET.canHelp(p)) o.unshift(['Send a sparkle', () => NET.spark(p)]); const i = await talk(p.name, `${p.name} is ${/^(on|untangling|getting)/.test(NET.place(p)) ? '' : 'in '}${p.z && !p.slide && !p.fight ? ZI[p.z].name.replace(/^The/, 'the') : NET.place(p)}. ${p.blooms} of 4 wish-blossoms found.`, o.map(x => x[0])); await o[i][1](); },
-  canGo: z => SV.q >= ({ sugar: 6, snow: 10, isles: 13, moon: 16 }[z] || (ZI[z].room !== undefined ? 4 : 0)),
+  canGo: z => SV.q >= ({ sugar: 6, snow: 10, isles: 13, moon: 16, bay: 6, giant: 6 }[z] || (ZI[z].room !== undefined ? 4 : 0)),
   async visit(u) {
     const p = NET.pals.get(u); if (!p || !p.z || p.slide) return toast('You cannot reach them just now.'); if (race) return toast('Finish your race first!'); if (!NET.canGo(p.z)) return talk('', `${p.name} is in ${ZI[p.z].name.replace(/^The/, 'the')}. Your own story has not opened that door yet. Keep going, or ask ${p.name} to come and help you!`);
     if (Z.id !== p.z) await travel(p.z); if (p.z !== Z.id) return; if (Z.id === 'snow' && SV.q === 11) return toast('You need to cross the pond yourself first.'); // no skipping the puzzle
