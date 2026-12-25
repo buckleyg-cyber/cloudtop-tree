@@ -9,7 +9,7 @@ const NEWQ = {
   post: { n: 1, go: p => `Take the ${p.task[2]} to ${first(findPlace(p.task[1]).p)}. Follow the arrow.`, busy: () => '' },
 };
 let qMove = [], qRings = null, qSeek = 0, qText = 0, petM = null, petZ = '', petT = 0;
-function questReset() { for (const m of qMove) Z.g.remove(m.m); if (qRings) Z.g.remove(qRings.g); qMove = []; qRings = null; }
+function questReset() { for (const m of qMove) bin(m.m); if (qRings) bin(qRings.g); qMove = []; qRings = null; }
 function questSpots(p, hy, Z) {
   const k = p.task[0], at_ = (a, d) => { let x, z; for (let i = 0; i < 40; i++) { x = p.x + Math.sin(a) * d; z = p.z + Math.cos(a) * d; if (!Z.solids.some(s => Math.hypot(s.x - x, s.z - z) < s.r + 1.8) && hy(x, z) > -.4) break; a += .21; } return [x, hy(x, z), z]; };
   if (k === 'seek') p.hides = [.6, 2.1, 3.9, 5.3].map((a, i) => at_(a, [17, 21, 24, 19][i]));
@@ -36,7 +36,7 @@ function questActions(L) {
 }
 function questTick(dt) {
   petTick(dt); if (!playing || !Z || Z.room || slide) return;
-  if (!busy && (qText -= dt) < 0) { qText = .3; if (qMove.some(m => m.hide)) { const g = goal(); if (g && g.text !== $('goalText').textContent) hud(); } }
+  if (!busy && (qText -= dt) < 0) { qText = .3; if (hunt || qMove.some(m => m.hide)) { const g = goal(); if (g && g.text !== $('goalText').textContent) hud(); } }
   for (const m of qMove) {
     const d = Math.hypot(m.x - me.p.x, m.z - me.p.z); m.m.visible = d < 90; if (d > 90) continue; if (m.hide) { animCritter(m.c, dt, d < 6); continue; } let go = false;
     if (!busy) {
