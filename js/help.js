@@ -35,9 +35,9 @@ function onward(at) { // the next island to hop to, so the arrow never points ov
 
 // ---------- which quest to follow ----------
 let prefer = ''; // 'story' when you would rather follow the story than help a neighbour
-const story = () => QUEST[SV.q] && Z && !Z.room;
-function swapGoal() { if (busy || !playing) return; if (hunt) { hunt = null; hud(); return toast('You stop looking for the acorn.'); } if (!canSwap()) return; prefer = prefer ? '' : 'story'; hud(); sfx.page(); toast(prefer ? 'Now following the story.' : 'Now helping the neighbours.'); }
-const canSwap = () => !!hunt || !!story() && !race && !!wideGoal();
+const story = () => storyStep() && Z && !Z.room;
+function swapGoal() { if (busy || !playing) return; if (hunt) { hunt = null; hud(); return toast('You stop looking for the acorn.'); } if (seekT) { seekT = ''; hud(); return toast('You stop looking for the treasure.'); } if (!canSwap()) return; prefer = prefer ? '' : 'story'; hud(); sfx.page(); toast(prefer ? 'Now following the story.' : seasonGoal() ? `Now looking for the ${SEAS[SEASON].what}.` : 'Now helping the neighbours.'); }
+const canSwap = () => !!hunt || !!seekT || !!story() && !race && (!!seasonGoal() || !!wideGoal());
 $('goal').addEventListener('click', swapGoal);
 let farT = 0; function farTick(dt) { // how far is it?
   if ((farT -= dt) > 0) return; farT = .25; const g = goal(), at = g && g.real || g && g.at, e = $('far'); if (!at || Z.room) { e.textContent = ''; return; } const d = Math.hypot(at.x - me.p.x, at.z - me.p.z), up = at.y - me.p.y; e.textContent = up > 6 && up > d ? `${Math.round(up)} steps up` : d < 5 ? up > 3 ? 'Look up!' : up < -4 ? 'Look down!' : 'Here!' : `${Math.round(d)} steps`;

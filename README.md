@@ -17,6 +17,26 @@ The little round door at the foot of the Tree opens on to a room of your own. Ta
 
 Look for the sign with two eyes near the Tree, or tap the speech button when somebody else is playing. One fairy counts while the others hide, and hiders can turn into toadstools, parcels and flowers. Found fairies join in the looking, so nobody is left out. With nobody else about, five little fairies will play instead.
 
+## Pets and rides
+
+Tap the paw button to stroke, feed, name and ride your pet, and to teach it tricks. There is a speckled egg in a nest near the Tree that needs warming up. Round the Tree there is also the Rattler rollercoaster, the Pet Derby, and bubble rides, which turn up in other lands too.
+
+## A second story
+
+Once the four wish-blossoms are planted, Grizzle the goblin needs help to find out who is taking everybody's music.
+
+## Camera
+
+Tap the camera button to pose, take a picture and choose a border. The album holds 24 pictures. They stay on the device and are never sent anywhere.
+
+## Riddles and treasure
+
+The board near the Tree lets everybody set riddles and hide treasure for the rest of the family. All of it is made from choices, with no free typing. The little fairies have riddles and treasure too.
+
+## Seasons
+
+Snow and lights from 1 December to 6 January, painted eggs around Easter, and pumpkins from 18 October to 2 November. Each has a hunt with a hat and something for the treehouse. To see one early, add `?season=xmas`, `?season=easter` or `?season=spook` to the address.
+
 ## Questions
 
 Over 80 topics across maths, English and general knowledge. Many are hands-on: turning a clock, paying with coins, sorting into baskets, building words from letters, sliding along a number line, colouring fractions, plotting coordinates and matching pairs. Every question allows two tries and explains the answer.
