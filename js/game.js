@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), wait = ms => new Promise(r => setTimeout(r, ms));
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), pick = a => a[R(0, a.length - 1)], shuffle = a => { a = [...a]; for (let i = a.length; i > 1;) { const j = R(0, --i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const V = (x, y, z) => new T.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), KEY = 'cloudtop-save-1';
-const fresh = () => ({ v: 1, name: '', look: { ...DEFAULT_LOOK }, pal: null, q: 0, zone: 'tree', coins: 0, own: ['flower'], trail: '', finds: [], acorns: [], jars: [], floors: 0, level: 1, rate: { maths: 0, english: 0, world: 0 }, best: 0, dash: 0, race: 0, bells: 0, read: false, mute: false, run: false, places: [], fav: {}, tales: [], pet: '', job: null, stamps: 0 });
+const fresh = () => ({ v: 1, name: '', look: { ...DEFAULT_LOOK }, pal: null, q: 0, zone: 'tree', coins: 0, own: ['flower'], trail: '', finds: [], acorns: [], jars: [], floors: 0, level: 1, rate: { maths: 0, english: 0, world: 0 }, best: 0, dash: 0, race: 0, bells: 0, read: false, mute: false, run: false, at: null, places: [], fav: {}, tales: [], pet: '', job: null, stamps: 0 });
 let SV = fresh(), hasSave = false; try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && s.v === 1) { SV = { ...fresh(), ...s }; hasSave = true; } } catch { }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch { } hud(); };
 
@@ -51,7 +51,7 @@ async function withPanel(fn, sp = false) { busy++; release(); if (sp) setSplit(t
 const click = (p, sel) => new Promise(r => p.querySelectorAll(sel).forEach((b, i) => b.addEventListener('click', () => r(b.dataset.v ?? i), { once: true })));
 async function fadeTo(fn) { $('fade').classList.add('on'); await wait(380); await fn(); await wait(80); $('fade').classList.remove('on'); }
 const wingMax = () => Z?.info.swim ? 30 : .75 + .32 * Math.min(6, (SV.q > 2 ? 1 : 0) + blooms()), blooms = () => [9, 12, 15, 19].filter(n => SV.q > n).length;
-function hud() { $('who').textContent = SV.name; $('lvl').textContent = blooms(); $('coins').textContent = SV.coins; $('xp').firstElementChild.style.width = blooms() * 25 + '%'; const g = goal(); $('goalText').textContent = g ? g.text : 'Explore as you please. There are clues for the golden acorns in the acorn menu.'; $('arrow').style.display = g && g.at ? '' : 'none'; }
+function hud() { $('who').textContent = SV.name; $('lvl').textContent = blooms(); $('coins').textContent = SV.coins; $('xp').firstElementChild.style.width = blooms() * 25 + '%'; const g = goal(); $('goalText').textContent = g ? g.text : 'Explore as you please. There are clues for the golden acorns in the acorn menu.'; $('arrow').style.display = g && g.at ? '' : 'none'; $('goal').classList.toggle('swap', !!Z && playing && canSwap()); }
 const coins = n => { SV.coins += n; save(); };
 
 // ---------- asking questions ----------
@@ -76,7 +76,7 @@ function ask(box, q, o = {}) {
     const h = box.querySelector('[data-hint]'); if (h) h.onclick = () => { hinted = 1; sfx.chime(); h.remove(); let n = opts.length > 3 ? 2 : 1; bs.forEach((b, i) => { if (n && opts[i] !== q.a && !b.disabled) { b.style.visibility = 'hidden'; b.disabled = true; n--; } }); };
   });
 }
-const quiz = (title, areas, tier = 1) => withPanel(async () => { let n = 0; for (let i = 0; i < areas.length; i++) { const p = panel(`<div class="top"><h2>${title}</h2><b>${i + 1} of ${areas.length}</b></div><div></div>`, 'wide'), r = await ask(p.lastChild, nextQ(areas[i], tier)); adapt(areas[i], r.ok && !r.tried); if (r.ok) n++; } return n; });
+const quiz = (title, areas, tier = 1) => withPanel(async () => { let n = 0; for (let i = 0; i < areas.length; i++) { const p = panel(`<div class="top"><h2>${title}</h2><b>${i + 1} of ${areas.length}</b></div><div></div>`, 'wide quiz'), r = await ask(p.lastChild, nextQ(areas[i], tier)); adapt(areas[i], r.ok && !r.tried); if (r.ok) n++; } return n; });
 async function pickLevel(first) { await withPanel(async () => { const p = panel(`<h2>How tricky should the magic be?</h2><p class="dim">You can change this whenever you like, in the acorn menu.</p><div class="list">${LEVELS.map((l, i) => `<div class="item"><div><h3>${l[0]}</h3><p>${l[1]}</p></div><button class="btn ${SV.level === i ? 'go' : ''}" data-v="${i}">Choose</button></div>`).join('')}</div>${talker ? `<div class="item"><div><h3>Read everything aloud</h3><p>A voice reads the story and the questions.</p></div><button class="btn" data-r>${SV.read ? 'On' : 'Off'}</button></div>` : ''}`, 'wide'); const r = p.querySelector('[data-r]'); if (r) r.onclick = () => { SV.read = !SV.read; r.textContent = SV.read ? 'On' : 'Off'; if (SV.read) speak('I will read to you.'); else hush(); }; SV.level = +await click(p, '[data-v]'); SV.rate = { maths: 0, english: 0, world: 0 }; save(); }); }
 
 // ---------- untangling Muddles ----------
@@ -143,10 +143,10 @@ const QUEST = [
   ['tree', 'Plant the four wish-blossoms at the foot of the tree', s => s.heart],
 ];
 function goal() {
-  if (!Z) return null; const h = huntGoal(); if (h) return h; const w = wideGoal(); if (w) return w; const q = QUEST[SV.q]; if (!q) return null; const text = typeof q[1] === 'function' ? q[1]() : q[1]; let at = null, t = text;
-  if (q[0] === Z.id) at = q[2](Z.spots); else if (Z.id === 'tree') { at = ZI[q[0]].room !== undefined ? Z.spots[q[0]] : Z.spots.ladder; if (at === Z.spots.ladder) t = `Climb the ladder at the top to ${ZI[q[0]].name.replace(/^The/, 'the')}`; } else { at = Z.spots.exit; if (q[0] === 'tree' || !Z.room) t = Z.room ? text : `Go back to the Tree`; }
-  if (at && Z.id === 'tree' && at.y > me.p.y + 2.2 && !slide) { const s = STEPS.find(s => s.top > me.p.y + .5); if (s && s.top < at.y + .5) at = { x: s.x, z: s.z, y: s.top }; }
-  return { text: t, at };
+  if (!Z) return null; const h = huntGoal(); if (h) return h; const w = prefer && story() ? null : wideGoal(); if (w) return w.at && Z.hh ? { ...w, real: w.at, at: onward(w.at) } : w; const q = QUEST[SV.q]; if (!q) return null; const text = typeof q[1] === 'function' ? q[1]() : q[1]; let at = null, t = text, real;
+  if (q[0] === Z.id) at = q[2](Z.spots); else if (Z.id === 'tree') { at = ZI[q[0]].room !== undefined ? Z.spots[q[0]] : Z.spots.ladder; if (at === Z.spots.ladder) t = `Climb the ladder at the top to ${ZI[q[0]].name.replace(/^The/, 'the')}`; } else { at = Z.spots.exit; if (q[0] === 'tree' || !Z.room) t = Z.room ? 'Go outside' : 'Go back to the Tree'; }
+  if (at && Z.id === 'tree' && at.y > me.p.y + 2.2 && !slide) { real = at; const y = me.air > 0 ? Math.max(Math.min(me.gy ?? 0, me.p.y), me.p.y - 3.2) : me.p.y, s = STEPS.find(s => s.top > y + .5); if (s && s.top < at.y + .5) at = { x: s.x, z: s.z, y: s.top }; }
+  if (Z.hh && at) { real = at; at = onward(at); } return { text: t, at, real };
 }
 async function advance(q, msg) { SV.q = q; save(); refresh(); sfx.win(); burst(me.p.x, me.p.y + 1.5, me.p.z, '#ffe066', 40, 6); if (msg) toast(msg, 4000); }
 
@@ -161,7 +161,7 @@ const RUN = {
   },
   async web() {
     await talk('', 'A tiny fairy is stuck fast in a sticky web, upside down, with her arms folded.\n\n"I am not stuck," she says. "I am having a rest. But you could pull that thread if you like."', ['Pull the threads']);
-    const n = await quiz('Undo the web', ['maths', 'english', 'maths'], 0); if (n < 2) { await talk('', 'The web springs back. "Nearly," says the tiny fairy. "Do try again. I am in no hurry. Well, a bit of a hurry."', ['I will try again']); return; }
+    let n = await quiz('Undo the web', ['maths', 'english', 'maths'], 0); if (n < 2) n += await quiz('Nearly! One more thread', ['english'], 0); if (n < 2) { await talk('', 'The web springs back. "Nearly," says the tiny fairy. "Do try again. I am in no hurry. Well, a bit of a hurry."', ['I will try again']); return; }
     sfx.win(); burst(Z.spots.web.x, Z.spots.web.y + 1.5, Z.spots.web.z, '#ffffff', 60, 6); Z.spots.web.m.visible = false; SV.pal = { name: 'Pip', col: '#ffe48a', hair: 4, hc: 7, outfit: 3 }; pp3.set(Z.spots.web.x, Z.spots.web.y + 2, Z.spots.web.z); rebuild();
     await withPanel(async () => {
       const f = Math.atan2(me.p.x, me.p.z); const see = () => { view = { pos: V(me.p.x + Math.sin(f) * 4.4, me.p.y + 2.2, me.p.z + Math.cos(f) * 4.4), at: V(me.p.x, me.p.y + 1.6, me.p.z), fast: 1 }; me.yaw = f; }; see(); const cols = ['#ffe48a', '#ff9ccb', '#9ff0ff', '#c9a8ff', '#a4f0a0'];
@@ -292,7 +292,7 @@ function enter(id, from) {
   const S = Z.spots; if (from === 'top') place(S.top.x, TOP + .05, S.top.z, PI); else if (from && S[from]) place(S[from].x, S[from].y + .05, S[from].z); else place(I.start[0], Z.top(...I.start) + .05, I.start[1], PI);
   if (playing) { SV.zone = Z.room ? 'tree' : id; const b = $('banner'); b.innerHTML = `<b>${esc(I.name)}</b>`; b.hidden = false; setTimeout(() => b.hidden = true, 2600); } hud();
 }
-async function travel(id, from) { busy++; release(); await fadeTo(() => enter(id, from)); busy--; save(); }
+async function travel(id, from) { busy++; release(); $('fade').textContent = `Off to ${ZI[id].name.replace(/^The /, 'the ')}…`; await fadeTo(() => { enter(id, from); frames = 0; }); busy--; save(); setTimeout(() => $('fade').textContent = '', 400); }
 
 // ---------- what the pink button does ----------
 function actions() {
@@ -304,7 +304,7 @@ function actions() {
   } else { add('exit', 'Back to the Tree', () => travel('tree', 'top'), 2.6); }
   if (Z.id === 'sugar') { add('npc', 'Talk', RUN.truffle); if (q === 9) add('boss', 'Untangle it', RUN.bossSugar, 6.5); } if (Z.id === 'snow') { add('npc', 'Talk', RUN.lumi); if (q === 12) add('boss', 'Untangle it', RUN.bossSnow, 6.5); }
   if (Z.id === 'isles') { add('npc', 'Talk', RUN.captain); if (!race && q >= 14) add('start', 'Start the ring race', RUN.rings, 2.2); if (q === 15) add('boss', 'Untangle it', RUN.bossIsles, 6.5); } if (Z.id === 'moon') { add('npc', 'Talk', RUN.moth); if (q === 18) add('bells', 'Listen', RUN.bells, 4); if (q === 19) add('boss', 'Say hello', RUN.grizzle, 6); }
-  wideActions(L); let best = null, bd = 1; for (const a of L) { const d = Math.hypot(a.x - me.p.x, a.z - me.p.z) / a.r; if (d < bd && Math.abs(a.y - me.p.y) < 2.6) { bd = d; best = a; } } return best || NET.helpAct();
+  wideActions(L); let best = null, bd = 1; for (const a of L) { const d = Math.hypot(a.x - me.p.x, a.z - me.p.z) / a.r; if (d < bd && Math.abs(a.y - me.p.y) < 2.6) { bd = d; best = a; } } return best || rescue() || NET.helpAct();
 }
 let nowAct = null; async function act() { if (busy || !nowAct || slide) return; const a = nowAct; nowAct = null; $('act').hidden = true; me.yaw = Math.atan2(a.x - me.p.x, a.z - me.p.z); await a.run(); }
 
@@ -326,16 +326,16 @@ addEventListener('keydown', e => { if (busy || !playing || /TEXTAREA|INPUT/.test
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; if (e.key === ' ') holdJump = false; }); addEventListener('blur', release);
 
 // ---------- walking and flying ----------
-function floorAt(x, z, y) { let f = Z.h(x, z), pl = null; for (const p of Z.plats) if (p.top <= y + .55 && p.top > f && (!p.on || p.on()) && Math.hypot(x - p.x, z - p.z) < p.r) { f = p.top; pl = p; } return [f, pl]; }
+function floorAt(x, z, y) { let f = Z.h(x, z), pl = null; for (const p of Z.plats) if (p.top <= y + .55 && p.top > f && (!p.on || p.on()) && Math.hypot(x - p.x, z - p.z) < reachOf(p)) { f = p.top; pl = p; } return [f, pl]; }
 const turn = (a, b, k) => { let d = (b - a) % (PI * 2); if (d > PI) d -= PI * 2; if (d < -PI) d += PI * 2; return a + d * k; };
 let flapT = 0;
 function steer() { let ix = joy.x + ((keys.d || keys.arrowright) ? 1 : 0) - ((keys.a || keys.arrowleft) ? 1 : 0), iy = joy.y + ((keys.w || keys.arrowup) ? 1 : 0) - ((keys.s || keys.arrowdown) ? 1 : 0), l = Math.hypot(ix, iy); if (l > 1) { ix /= l; iy /= l; l = 1; } return l < .12 ? [0, 0, 0] : [ix, iy, l]; }
 function walk(dt) {
-  const [ix, iy, l] = busy ? [0, 0, 0] : steer(), fast = (SV.run !== !!keys.shift) && l > .6, S = 6.4 * (fast ? 1.5 : 1), sy = Math.sin(camYaw), cy = Math.cos(camYaw), vx = (cy * ix - sy * iy) * S, vz = (-sy * ix - cy * iy) * S; me.sp += (l * S - me.sp) * Math.min(1, dt * 12); me.fast = fast;
+  const [ix, iy, l] = busy ? [0, 0, 0] : steer(), fast = (SV.run !== !!keys.shift) && l > .6, S = 6.4 * (fast ? 1.5 : 1) * sprint(l, dt), ox = me.p.x, oz = me.p.z, sy = Math.sin(camYaw), cy = Math.cos(camYaw), vx = (cy * ix - sy * iy) * S, vz = (-sy * ix - cy * iy) * S; me.sp += (l * S - me.sp) * Math.min(1, dt * 12); me.fast = fast;
   if (l) { me.yaw = turn(me.yaw, Math.atan2(vx, vz), Math.min(1, dt * 13)); me.p.x += vx * dt; me.p.z += vz * dt; }
   for (const s of Z.solids) { const dx = me.p.x - s.x, dz = me.p.z - s.z, d = Math.hypot(dx, dz), m = s.r + .38; if (d < m && me.p.y < s.top && me.p.y > (s.bot ?? -99)) { const k = d < .01 ? 1 : m / d; me.p.x = s.x + dx * k; me.p.z = s.z + dz * k; } }
   let rr = Math.hypot(me.p.x, me.p.z); if (Z.trunk && me.p.y < TOP - .3) { const m = TR(me.p.y) + .55; if (rr < m) { const k = m / Math.max(rr, .01); me.p.x *= k; me.p.z *= k; rr = m; } } if (rr > Z.R) { me.p.x *= Z.R / rr; me.p.z *= Z.R / rr; }
-  let [f, pl] = floorAt(me.p.x, me.p.z, me.p.y); const on = me.p.y <= f + .05 || (me.vy <= 0 && me.air < .02 && me.p.y - f < .45);
+  edge(ox, oz, l, dt); let [f, pl] = floorAt(me.p.x, me.p.z, me.p.y); const on = me.p.y <= f + .05 || (me.vy <= 0 && me.air < .02 && me.p.y - f < .45);
   wantJump -= dt; if (on) { me.p.y = f; me.vy = 0; me.air = 0; wings = Math.min(wingMax(), wings + dt * 4); } else me.air += dt;
   if (wantJump > 0 && me.air < .13 && !busy) { me.vy = 9.6; me.air = .2; wantJump = 0; me.p.y += .06; sfx.jump(); }
   const frozen = Z.id === 'snow' && SV.q === 11 && Math.abs(me.p.z) < 13.5; flying = false;
@@ -346,7 +346,7 @@ function walk(dt) {
   }
   if (Z.info.swim && me.p.y > 30) { me.p.y = 30; me.vy = Math.min(0, me.vy); }
   if (Z.trunk && me.p.y > 71) { me.p.y = 71; me.vy = Math.min(0, me.vy); }
-  if (me.air === 0) { if (pl ? pl.safe : Z.id === 'snow' ? Math.abs(me.p.z) > 13.6 : !Z.hh) me.safe.copy(me.p); if (pl?.tile && SV.q === 11) stepTile(pl.tile); if (pl?.step !== undefined || pl?.top === TOP) reach(pl); }
+  if (me.air === 0) { me.pl = pl; me.gy = me.p.y; perchTick(f, pl); if (pl ? pl.safe : Z.id === 'snow' ? Math.abs(me.p.z) > 13.6 : !Z.hh) me.safe.copy(me.p); if (pl?.tile && SV.q === 11) stepTile(pl.tile); if (pl?.step !== undefined || pl?.top === TOP) reach(pl); }
   if (Z.kill !== undefined && me.p.y < Z.kill) { burst(me.p.x, me.p.y + 1.2, me.p.z, '#cfeaff', 40, 6); sfx.no(); const o = me.p.clone(); me.p.copy(me.safe); me.p.y += .1; o.subVectors(me.p, o); cam.position.add(o); cat.add(o); pp3.add(o); me.vy = 0; toast(Z.hh ? 'The wind puts you back.' : 'Brrr! Back to the edge.'); }
   if (Z.id === 'snow' && SV.q === 11 && me.p.z < -12.4 && me.air === 0 && !busy) advance(12, 'You did it! The pond freezes solid behind you.');
   if (race) runRace(dt);
@@ -390,15 +390,15 @@ function camClear(cp) { // bring the camera closer when a tree or toadstool is i
 }
 function frame(ms) {
   requestAnimationFrame(frame); const raw = (ms - last) / 1000, dt = Math.max(.001, Math.min(.045, raw)); last = ms; clock += dt; if (!Z || !hero) return;
-  if (playing && raw < .5 && ++frames > 90 && dpr > 1) { slow += raw > .03 ? 1 : -1; slow = Math.max(0, slow); if (slow > 60) { dpr = Math.max(1, dpr - .35); rd.setPixelRatio(dpr); resize(); slow = 0; } }
+  pictureTick(raw);
   for (const f of Z.tick) f(clock); casting -= dt;
   if (slide) slideStep(dt); else {
     if (playing) walk(dt); hero.visible = playing; hero.position.copy(me.p); hero.rotation.set(0, me.yaw, 0); animHero(hero, dt, me.sp, me.air > .06, casting > 0, { flap: flying }); const u = hero.userData; u.legs.forEach(l => l.rotation.z = 0); if (party > 0 && me.sp < .5 && me.air === 0) dance(u, 1);
-    const [ff] = floorAt(me.p.x, me.p.z, me.p.y); blob.visible = playing && ff > -50 && me.air > .05; blob.position.set(me.p.x, ff + .05, me.p.z); const k = 1 - Math.min(.6, (me.p.y - ff) * .06); blob.scale.setScalar(k * 1.3);
+    const [ff] = floorAt(me.p.x, me.p.z, me.p.y); blob.visible = playing && ff > -50 && (me.air > .05 || !sun.castShadow); blob.position.set(me.p.x, ff + .05, me.p.z); const k = 1 - Math.min(.6, (me.p.y - ff) * .06); blob.scale.setScalar(k * 1.3);
     if (pal) { pal.visible = playing; const a = view ? me.yaw + PI / 2 : camYaw + PI / 2, tx = me.p.x + Math.sin(a) * 1.25, ty = me.p.y + 1.75 + Math.sin(clock * 2.4) * .16, tz = me.p.z + Math.cos(a) * 1.25; const t = Math.min(1, dt * 5); pp3.x += (tx - pp3.x) * t; pp3.y += (ty - pp3.y) * t; pp3.z += (tz - pp3.z) * t; pal.position.copy(pp3); pal.rotation.set(0, turn(pal.rotation.y, me.yaw, Math.min(1, dt * 6)), 0); animHero(pal, dt, 0, true, false, { flap: 1 }); if (Math.random() < .1) burst(pp3.x, pp3.y, pp3.z, SV.pal.col, 1, .7); }
     if (SV.trail && me.sp > 3 && playing && Math.random() < .5) burst(me.p.x, me.p.y + .5, me.p.z, SV.trail === 'trailstar' ? '#ffe066' : pick(['#ff7fa8', '#ffb35a', '#ffe66a', '#8ff0a0', '#7fd8ff', '#b79aff']), 1, .8);
   }
-  wideTick(dt);
+  wideTick(dt); if (playing && !slide) { coachTick(dt); farTick(dt); hereTick(dt); }
   for (const n of npcs) { const d = Math.hypot(n.m.position.x - me.p.x, n.m.position.z - me.p.z); if (!view) n.m.visible = d < 100; if (d > 100) continue; if (!n.still) n.m.rotation.y = turn(n.m.rotation.y, d < 9 && playing ? Math.atan2(me.p.x - n.m.position.x, me.p.z - n.m.position.z) : n.face, Math.min(1, dt * 4)); animHero(n.m, dt, 0, false, false); if (n.dance) dance(n.m.userData, n.face); if (n.sit) { n.m.position.y = n.y0 - .4; n.m.userData.legs.forEach(l => l.rotation.x = -1.5); } }
   for (const f of foes) if (f.m.visible = !f.m.userData.gone && Math.hypot(f.m.position.x - me.p.x, f.m.position.z - me.p.z) < 100) animMuddle(f.m, dt);
   for (let i = items.length - 1; i >= 0; i--) { const t = items[i]; if (!(t.m.visible = Math.abs(t.m.position.x - cam.position.x) < 75 && Math.abs(t.m.position.z - cam.position.z) < 75)) continue; t.m.rotation.y += dt * 1.6; if (t.m.children[0]) t.m.children[0].visible = Math.hypot(t.m.position.x - me.p.x, t.m.position.z - me.p.z) < 32; t.m.position.y = t.y + Math.sin(clock * 2 + i) * .13; if (playing && !busy && !slide && Math.hypot(t.m.position.x - me.p.x, t.m.position.z - me.p.z) < t.big && Math.abs(t.y - .9 - me.p.y) < 1.9) { items.splice(i, 1); bin(t.m); burst(t.m.position.x, t.y, t.m.position.z, '#fff0b0', 14); sfx.get(); t.get(); } }
@@ -426,8 +426,8 @@ function dance(u, o) { const k = clock * 8 + o; u.b.rotation.z = Math.sin(k) * .
 
 // ---------- start ----------
 async function begin(isNew) {
-  $('title').hidden = true; if (isNew) { SV = fresh(); SV.look = { ...DEFAULT_LOOK }; await book(STORY.open); } playing = true; enter(ZI[SV.zone] ? SV.zone : 'tree'); rebuild(); $('hud').hidden = false; $('run').setAttribute('aria-pressed', SV.run); hud();
-  if (isNew) { me.yaw = 0; await wardrobe(true); me.yaw = PI; camYaw = 0; await pickLevel(true); if (NET.code) toast('Tap a name on the left to fly to them.', 5500); else toast('Drag on the left to move. Hold the wing button to fly.', 5500); } save();
+  $('title').hidden = true; if (isNew) { SV = fresh(); SV.look = { ...DEFAULT_LOOK }; await book(STORY.open); } playing = true; enter(ZI[SV.zone] ? SV.zone : 'tree'); rebuild(); if (!isNew) comeBack(); $('hud').hidden = false; $('run').setAttribute('aria-pressed', SV.run); hud();
+  if (isNew) { me.yaw = 0; await wardrobe(true); me.yaw = PI; camYaw = 0; await pickLevel(true); if (NET.code) toast('Tap a name on the left to fly to them.', 5500); else coach = 1; } save();
 }
 function titleScreen() { $('load').textContent = 'A magic tree, a pair of brand new wings, and four stolen wishes.'; const b = $('titleBtns'); b.innerHTML = hasSave ? '<button class="btn go" data-c>Carry on</button><button class="btn" data-n>New story</button>' : '<button class="btn go" data-n>Through the hedge</button>'; const c = b.querySelector('[data-c]'), n = b.querySelector('[data-n]'); if (c) c.onclick = () => begin(false); n.onclick = () => { if (hasSave && !n.dataset.sure) { n.dataset.sure = 1; n.textContent = 'Lose the old story and start again?'; return; } begin(true); }; }
 function start() { resize(); const z = SV.zone; enter('tree'); SV.zone = z; rebuild(); titleScreen(); requestAnimationFrame(frame); document.fonts?.ready.then(() => { if (Z && !playing) enter('tree'); SV.zone = z; }); }

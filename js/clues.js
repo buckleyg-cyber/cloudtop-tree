@@ -21,7 +21,7 @@ const CLUES = {
 };
 const acornsIn = z => CLUES[z].filter((_, i) => SV.acorns.includes(z + i)).length;
 let hunt = null; // { z, i, show }
-function huntGoal() {
+function huntGoal() { // while you are looking for an acorn
   if (hunt && (SV.acorns.includes(hunt.z + hunt.i) || Z && Z.id !== hunt.z && !Z.room)) hunt = null;
   if (!hunt || Z.id !== hunt.z) return null;
   const a = Z.acorns[hunt.i], x = a[0], y = a[1] - .9, z = a[2], d = Math.hypot(x - me.p.x, z - me.p.z), up = y - me.p.y;

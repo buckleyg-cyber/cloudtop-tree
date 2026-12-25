@@ -149,10 +149,10 @@ async function favour(p) {
   const n = p.n, f = favOf(p), [kind, a, b, c, d] = p.task; found(p); if (await questTalk(p, f)) return;
   if (f.s === 2) { if (await talk(n, `Lovely to see you again! I always have a few more questions, if you would like some petals.`, ['Yes please', 'Not now'])) return; const k = await quiz('A few more', ['maths', 'english', 'world']); coins(k * 3); return says(n, `${k} out of 3! Here are ${k * 3} petals.`); }
   if (f.s === 1) { if (f.got.length < 5) return says(n, `${p.busy || 'Keep looking!'}`, `You have found ${f.got.length} of the five.`); return thank(p); }
-  await says(n, ...p.hi); if (await talk(n, p.ask, ['Yes, I will help', 'Not now'])) return;
+  await says(n, ...p.hi); if (await talk(n, p.ask, ['Yes, I will help', 'Not now'])) return; prefer = '';
   if (NEWQ[kind]) { SV.fav[p.id] = { s: 1, got: [] }; save(); refresh(); hud(); return toast(NEWQ[kind].go(p), 4200); }
   if (kind === 'fetch') { SV.fav[p.id] = { s: 1, got: [] }; save(); refresh(); hud(); return toast(`Find five ${b}. Follow the arrow.`, 4000); }
-  if (kind === 'quiz') { const k = await quiz(b, a); if (k < a.length - 1) return says(n, `Oh, so close! That was ${k} out of ${a.length}. Come and try again whenever you like. The questions will be different.`); return thank(p); }
+  if (kind === 'quiz') { if (await quizTo(b, a, a.length - 1, n)) return thank(p); return says(n, 'Come back whenever you like. I am not going anywhere.'); }
   if (kind === 'bells') { if (await singBack(SV.level ? a : a.map(x => x - 1), b)) return thank(p); return; }
   if (kind === 'muddle') { if (await untangle({ name: c, hp: 5, x: p.x + 5, z: p.z, area: b, coins: 8, intro: [d] }, p.mud)) return thank(p); }
 }
