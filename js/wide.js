@@ -182,5 +182,5 @@ async function mapPage() { // returns true when you have flown off somewhere
   const v = await click(p, 'button'); if (v === 'x') return false; if (race) { toast('Finish your race first!'); return false; } const q = W.places.find(q => q.id === v); setTimeout(() => bee(q), 30); return true;
 }
 async function bee(q) { busy++; release(); [0, .1, .2, .3, .4].forEach(t => tone(150 + t * 200, .18, .06, 'sawtooth', t)); await fadeTo(() => { if (q) { const z = q.size ? 6 : 7.5; place(q.x, Z.top(q.x, q.z + z) + .1, q.z + z, PI); } else { const s = Z.info.start; place(s[0], Z.top(...s) + .1, s[1], PI); } }); busy--; toast('Bzzzz! Thank you, bee.'); }
-async function openMap() { if (busy || !playing || slide) return; if (!land()) return toast('Go outside to look at the map.'); await withPanel(mapPage); }
+async function openMap() { if (busy || !playing || slide) return; if (hs) return hideMenu(); if (!land()) return toast('Go outside to look at the map.'); await withPanel(mapPage); }
 { const b = document.createElement('button'); b.id = 'mapBtn'; b.className = 'pad2'; b.setAttribute('aria-label', 'Open the map'); b.innerHTML = '<svg viewBox="0 0 24 24"><path d="M9 3 3 5v16l6-2 6 2 6-2V3l-6 2-6-2zm0 2.200 6 2v11.600l-6-2V5.200z"/></svg>'; b.onclick = () => openMap(); document.getElementById('hud').append(b); }

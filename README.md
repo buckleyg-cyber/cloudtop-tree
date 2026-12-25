@@ -9,6 +9,14 @@ A fairy adventure up a giant magic tree, with maths, word and general knowledge 
 
 Up to eight devices can share a code. Everybody keeps their own story, question level and petals. Players can only send ready-made phrases, and only people with the code can join. Do not put a family code in this repository.
 
+## Your treehouse
+
+The little round door at the foot of the Tree opens on to a room of your own. Tap the paintbrush to decorate: buy furniture with petals, drag it about, turn it, change its colour, and pick wallpaper and floors. Anything bought can be given back for the same price. Anybody with your family code can visit, leave a present, and join in with the piano and the party music box.
+
+## Hide and seek
+
+Look for the sign with two eyes near the Tree, or tap the speech button when somebody else is playing. One fairy counts while the others hide, and hiders can turn into toadstools, parcels and flowers. Found fairies join in the looking, so nobody is left out. With nobody else about, five little fairies will play instead.
+
 ## Questions
 
 Over 80 topics across maths, English and general knowledge. Many are hands-on: turning a clock, paying with coins, sorting into baskets, building words from letters, sliding along a number line, colouring fractions, plotting coordinates and matching pairs. Every question allows two tries and explains the answer.
