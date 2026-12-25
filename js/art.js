@@ -39,7 +39,7 @@ const DEFAULT_LOOK = { skin: 1, hairColour: 3, eyes: 2, outfit: 0, wingColour: 1
 const SHOP = [
   { id: 'flower', name: 'Daisy crown', cost: 0, slot: 'hat' }, { id: 'acorn', name: 'Acorn cap', cost: 20, slot: 'hat' }, { id: 'toadstool', name: 'Toadstool hat', cost: 35, slot: 'hat' },
   { id: 'circlet', name: 'Dewdrop circlet', cost: 50, slot: 'hat' }, { id: 'bow', name: 'Great big bow', cost: 60, slot: 'hat' }, { id: 'crown', name: 'Crown of small stars', cost: 0, slot: 'hat' },
-  { id: 'explorer', name: "Explorer's hat", cost: 0, slot: 'hat' }, { id: 'trailstar', name: 'Trail of stars', cost: 45, slot: 'trail' }, { id: 'trailheart', name: 'Trail of rainbow dust', cost: 70, slot: 'trail' }, { id: 'rainbow', name: 'Rainbow wings', cost: 120, slot: 'wing' },
+  { id: 'explorer', name: "Explorer's hat", cost: 0, slot: 'hat' }, { id: 'postcap', name: "Post fairy's cap", cost: 0, slot: 'hat' }, { id: 'lands', name: 'Crown of all the lands', cost: 0, slot: 'hat' }, { id: 'trailstar', name: 'Trail of stars', cost: 45, slot: 'trail' }, { id: 'trailheart', name: 'Trail of rainbow dust', cost: 70, slot: 'trail' }, { id: 'rainbow', name: 'Rainbow wings', cost: 120, slot: 'wing' },
 ];
 
 const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 2, 16, 16, 16); g.addColorStop(0, '#fff'); g.addColorStop(.5, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new T.CanvasTexture(c); })();
@@ -110,6 +110,8 @@ function makeHero(look, o = {}) {
   if (hat === 'acorn') h.push(P('half', '#8a5a33', 0, .22, -.02, 1.24, 1, 1.2), P('ring', '#6b4426', 0, .26, -.02, 1.2, 1.18, 2, PI / 2), P('cyl', '#6b4426', 0, .8, 0, .1, .3, .1, 0, 0, .3));
   if (hat === 'toadstool') { h.push(P('half', '#e8405a', 0, .3, -.02, 1.7, 1.1, 1.65), P('cyl', '#fff3e0', 0, .3, -.02, 1.5, .06, 1.45)); for (const [q, w, e] of [[0, .86, .1], [.5, .62, .3], [-.5, .6, .35], [.1, .62, -.55], [-.55, .58, -.3], [.02, .58, .66]]) h.push(P('sph', '#fff', q, w, e, .24, .16, .24)); }
   if (hat === 'explorer') h.push(P('cyl', '#d8b46a', 0, .3, -.02, 1.9, .07, 1.85), P('half', '#e4c480', 0, .28, -.02, 1.14, 1.05, 1.12), P('cyl', '#3f8a5a', 0, .37, -.02, 1.15, .12, 1.13), P('sph', '#ffc930', 0, .42, .56, .2, .26, .12));
+  if (hat === 'postcap') h.push(P('cyl', '#3f5fa0', 0, .52, -.04, 1.16, .36, 1.12), P('cyl', '#3f5fa0', 0, .72, -.04, 1.3, .1, 1.26), P('cyl', '#ffd25a', 0, .38, -.04, 1.18, .09, 1.14), P('sph', '#26304a', 0, .34, .5, .8, .1, .5), P('box', '#fff6e8', 0, .56, .54, .32, .22, .05), P('cone', '#e8405a', 0, .54, .57, .2, .12, .03, PI));
+  if (hat === 'lands') { h.push(P('ring', '#ffd25a', 0, .34, 0, 1.08, 1.06, 2, PI / 2)); for (let i = 0; i < 10; i++) { const a = i / 10 * PI * 2; h.push(P('cone', '#ffd25a', Math.cos(a) * .5, .56, Math.sin(a) * .5, .2, .5, .2), P('sph', ['#ff6f7f', '#ffa64a', '#ffe55a', '#7fdc7a', '#5fb8f0', '#c98af0'][i % 6], Math.cos(a) * .52, .84, Math.sin(a) * .52, .19)); } }
   if (hat === 'bow') h.push(P('sph', '#ff5f9a', -.3, .66, 0, .56, .42, .2, 0, 0, -.4), P('sph', '#ff5f9a', .3, .66, 0, .56, .42, .2, 0, 0, .4), P('sph', '#d8395f', 0, .6, .04, .2));
   if (hat === 'crown') for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2; h.push(P('cone', '#ffe27a', Math.cos(a) * .46, .5, Math.sin(a) * .46, .16, .36, .16), P('rock', i % 2 ? '#fff' : '#9fe6ff', Math.cos(a) * .47, .72, Math.sin(a) * .47, .13), P('sph', '#f0c65a', Math.cos(a) * .47, .33, Math.sin(a) * .47, .36, .12, .36)); }
   head.add(merge(h, soft));
@@ -123,6 +125,7 @@ function makeHero(look, o = {}) {
   return root;
 }
 function animHero(g, dt, speed, air, cast, o = {}) {
+  if (g.userData.crit) return animCritter(g, dt, speed > .5);
   const u = g.userData; u.t += dt * (speed > .3 ? 4 + speed * 1.05 : 1.6); const s = Math.sin(u.t), k = Math.min(1, speed / 6);
   const L = (o, v) => o.rotation.x += (v - o.rotation.x) * Math.min(1, dt * 16);
   L(u.legs[0], air ? .5 : s * k * .95); L(u.legs[1], air ? -.4 : -s * k * .95);

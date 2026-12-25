@@ -1,6 +1,6 @@
 # The Cloudtop Tree
 
-A fairy adventure up a giant magic tree, with maths, word and general knowledge puzzles at three levels (about Years 1 to 6). There are seven lands to explore, with 32 places to find, neighbours to help, a map and 56 golden acorns. Play alone, or with family on several devices at once. It runs in a browser, on a tablet, phone or computer.
+A fairy adventure up a giant magic tree, with maths, word and general knowledge puzzles at three levels (about Years 1 to 6). There are eleven lands to explore, with 52 places to find, neighbours to help, six big quests with pets to win, letters to deliver, a map and 76 golden acorns. Play alone, or with family on several devices at once. It runs in a browser, on a tablet, phone or computer.
 
 ## Playing together
 
