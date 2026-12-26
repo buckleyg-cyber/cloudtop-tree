@@ -42,6 +42,8 @@ const SHOP = [
   { id: 'explorer', name: "Explorer's hat", cost: 0, slot: 'hat' }, { id: 'postcap', name: "Post fairy's cap", cost: 0, slot: 'hat' }, { id: 'lands', name: 'Crown of all the lands', cost: 0, slot: 'hat' }, { id: 'trailstar', name: 'Trail of stars', cost: 45, slot: 'trail' }, { id: 'trailheart', name: 'Trail of rainbow dust', cost: 70, slot: 'trail' }, { id: 'rainbow', name: 'Rainbow wings', cost: 120, slot: 'wing' },
 ];
 
+const WEAR = {}, HOLD = {}, WINGID = { 1: 'rainbow', 2: 'goldwing', 3: 'nightwing' }; // filled in by shops.js
+const TRAILS = { trailstar: ['#ffe066'], trailheart: ['#ff7fa8', '#ffb35a', '#ffe66a', '#8ff0a0', '#7fd8ff', '#b79aff'] };
 const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'), g = x.createRadialGradient(16, 16, 2, 16, 16, 16); g.addColorStop(0, '#fff'); g.addColorStop(.5, 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new T.CanvasTexture(c); })();
 function faceTex(eye, freckles, closed) {
   const c = document.createElement('canvas'); c.width = 256; c.height = 192; const x = c.getContext('2d');
@@ -74,7 +76,7 @@ function makeHero(look, o = {}) {
   const root = grp(), b = grp(0, 0, 0, merge(body, soft));
   const mkLeg = s => { const g = grp(s * .15, .6, 0, merge([P('cap', leg, 0, -.24, 0, .22, .2, .22), P('sph', boot, 0, -.5, .05, .27, .22, .4), P('cyl', boot, 0, -.38, 0, .25, .2, .25)], soft)); root.add(g); return g; };
   const mkArm = s => { const g = grp(s * .32, 1.24, 0, merge([P('cap', out, s * .05, -.16, 0, .19, .18, .19, 0, 0, s * .18), P('sph', skin, s * .1, -.42, 0, .19)], soft)); b.add(g); return g; };
-  const legs = [mkLeg(-1), mkLeg(1)], arms = [mkArm(-1), mkArm(1)];
+  const legs = [mkLeg(-1), mkLeg(1)], arms = [mkArm(-1), mkArm(1)]; let hold = null; if (!o.animal && Object.hasOwn(HOLD, look.hold || '')) { hold = grp(-.1, -.44, .06, merge(HOLD[look.hold](), soft)); arms[0].add(hold); }
   const h = [P('sph', skin, 0, 0, 0, 1, .96, .95)], head = grp(0, 1.74, 0);
   if (o.animal) {
     const f2 = o.fur2 || '#f6ead8', A = o.animal;
@@ -116,6 +118,7 @@ function makeHero(look, o = {}) {
   if (hat === 'bunny') for (const s of [-1, 1]) h.push(P('cap', '#fffafc', s * .24, .92, -.02, .24, .62, .16, 0, 0, -s * .16), P('cap', '#ffb3c8', s * .24, .92, .06, .12, .5, .06, 0, 0, -s * .16), P('ring', '#ff9ccb', 0, .24, 0, 1.08, 1.06, .7, PI / 2 - .1));
   if (hat === 'witch') h.push(P('cyl', '#4a2f78', 0, .32, -.02, 1.9, .07, 1.86), P('cone', '#4a2f78', 0, .86, -.04, 1.06, 1.15, 1.04, -.08), P('cyl', '#ff9a3a', 0, .42, -.02, 1.02, .15, 1), P('box', '#ffe066', 0, .43, .5, .22, .2, .05), P('cone', '#4a2f78', .12, 1.46, -.12, .34, .5, .32, 0, 0, -.9));
   if (hat === 'sleuth') h.push(P('half', '#b08a5a', 0, .28, -.02, 1.18, 1, 1.14), P('sph', '#8a6844', 0, .3, .52, .84, .1, .5, .12), P('sph', '#8a6844', 0, .3, -.54, .84, .1, .5, -.12), P('sph', '#8a6844', 0, .8, -.02, .2, .16, .2), P('cap', '#d8b888', 0, .56, .05, .1, .8, .06, 0, 0, PI / 2), ...[-1, 1].map(s => P('sph', '#8a6844', s * .54, .34, -.02, .14, .42, .42)));
+  if (Object.hasOwn(WEAR, hat)) h.push(...WEAR[hat]());
   if (hat === 'bow') h.push(P('sph', '#ff5f9a', -.3, .66, 0, .56, .42, .2, 0, 0, -.4), P('sph', '#ff5f9a', .3, .66, 0, .56, .42, .2, 0, 0, .4), P('sph', '#d8395f', 0, .6, .04, .2));
   if (hat === 'crown') for (let i = 0; i < 9; i++) { const a = i / 9 * PI * 2; h.push(P('cone', '#ffe27a', Math.cos(a) * .46, .5, Math.sin(a) * .46, .16, .36, .16), P('rock', i % 2 ? '#fff' : '#9fe6ff', Math.cos(a) * .47, .72, Math.sin(a) * .47, .13), P('sph', '#f0c65a', Math.cos(a) * .47, .33, Math.sin(a) * .47, .36, .12, .36)); }
   head.add(merge(h, soft));
@@ -125,7 +128,7 @@ function makeHero(look, o = {}) {
   }
   b.add(head); root.add(b);
   const cape = null, wings = o.noWings ? null : makeWings(LOOK.wings[look.wings || 0], o.wingColour || c('wingColour'), look.rainbow); if (wings) b.add(wings);
-  Object.assign(root.userData, { b, legs, arms, head, cape, wings, t: Math.random() * 9 });
+  Object.assign(root.userData, { b, legs, arms, hold, head, cape, wings, t: Math.random() * 9 });
   return root;
 }
 function animHero(g, dt, speed, air, cast, o = {}) {
@@ -133,7 +136,7 @@ function animHero(g, dt, speed, air, cast, o = {}) {
   const u = g.userData; u.t += dt * (speed > .3 ? 4 + speed * 1.05 : 1.6); const s = Math.sin(u.t), k = Math.min(1, speed / 6);
   const L = (o, v) => o.rotation.x += (v - o.rotation.x) * Math.min(1, dt * 16);
   L(u.legs[0], air ? .5 : s * k * .95); L(u.legs[1], air ? -.4 : -s * k * .95);
-  L(u.arms[0], cast ? -2.6 : air ? -2.2 : -s * k * .9); L(u.arms[1], cast ? -2.6 : air ? -2.2 : s * k * .9);
+  L(u.arms[0], u.hold ? -.75 - s * k * .2 : cast ? -2.6 : air ? -2.2 : -s * k * .9); if (u.hold) u.hold.rotation.x = -u.arms[0].rotation.x; L(u.arms[1], cast ? -2.6 : air ? -2.2 : s * k * .9);
   u.b.position.y = speed > .3 ? Math.abs(s) * .07 * k : Math.sin(u.t) * .018; u.b.rotation.x = k * .1;
   if (u.wings) { const w = u.wings.userData; w.t += dt * (o.flap ? 26 : air ? 9 : 3.2 + k * 5); const f = Math.sin(w.t) * (o.flap ? .75 : air ? .35 : .22) + (air ? .1 : .32); w.sides[0].rotation.y = f; w.sides[1].rotation.y = -f; }
   if (u.cape) L(u.cape, .1 + k * .75 + (air ? .5 : 0) + Math.sin(u.t * .8) * .05);
@@ -147,7 +150,7 @@ const wingShape = { // outlines for the right-hand side, root at 0,0
   Petal: [[[0, 0], [-.05, .8], [.5, 1.5], [.95, 1.15], [1.3, .7], [.7, .1], [0, 0]], [[0, 0], [.7, .1], [1.2, -.2], [1.05, -.6], [.7, -.95], [.1, -.5], [0, 0]]],
 };
 function makeWings(kind, col, rainbow) {
-  const g = grp(0, 1.16, -.26), sides = [], hues = ['#ff7fa8', '#ffb35a', '#ffe66a', '#8ff0a0', '#7fd8ff', '#b79aff'];
+  const g = grp(0, 1.16, -.26), sides = [], hues = { 2: ['#fffbe0', '#ffe98a', '#ffd24a', '#ffc030', '#ffe27a', '#ffb020'], 3: ['#ffffff', '#a89af8', '#6a5ae0', '#4438a8', '#5a4ac8', '#2f2a80'] }[rainbow] || ['#ff7fa8', '#ffb35a', '#ffe66a', '#8ff0a0', '#7fd8ff', '#b79aff'];
   for (const s of [1, -1]) { const side = grp(); wingShape[kind].forEach((q, n) => { for (const [k, op, z] of [[1, .62, 0], [.66, .55, -.02]]) {
     const h = new T.Shape(); h.moveTo(0, 0); h.bezierCurveTo(q[1][0] * s, q[1][1], q[2][0] * s, q[2][1], q[3][0] * s, q[3][1]); h.bezierCurveTo(q[4][0] * s, q[4][1], q[5][0] * s, q[5][1], 0, 0);
     const ge = new T.ShapeGeometry(h, 18), p = ge.attributes.position, c = new Float32Array(p.count * 3), base = new T.Color(col), w = new T.Color('#ffffff'), t = new T.Color();

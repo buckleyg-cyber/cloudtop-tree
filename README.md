@@ -25,6 +25,14 @@ Tap the paw button to stroke, feed, name and ride your pet, and to teach it tric
 
 Once the four wish-blossoms are planted, Grizzle the goblin needs help to find out who is taking everybody's music.
 
+## Things to buy
+
+Petals are earned by answering questions, helping people, races and treasure. There are three places to spend them:
+
+- **Madame Moth's Wing Shop**, up the Tree: hats, things to carry, wings and trails. The dearest is the golden wings, at 350 petals.
+- **Popkin's Party Stall**, just past the Pet Derby sign: three pets (a puppy, a penguin and, for 500 petals, a unicorn), hats and glasses for pets, fizzy drinks that make you tiny, giant or bubbly for a minute and a half, fireworks, petal showers and a whole Tree party. Drinks and fireworks go in the party bag (the bag button, or B) and everybody playing sees them.
+- **The treehouse paintbrush**: fifteen more pieces of furniture, up to a carousel at 450 petals.
+
 ## Camera
 
 Tap the camera button to pose, take a picture and choose a border. The album holds 24 pictures. They stay on the device and are never sent anywhere.

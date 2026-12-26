@@ -30,24 +30,24 @@ const NET = {
   send(m, p) { for (const x of p ? [p.c] : NET.live().map(p => p.c)) if (x.open) try { x.send(m); } catch { } },
   live: () => [...NET.pals.values()].filter(p => p.c?.open),
   drop(p, quiet) { NET.hide(p); NET.pals.delete(p.uid); hideGone(p.uid); if (!quiet && playing) toast(`${p.name} has gone.`); NET.chips(); },
-  hello: () => ({ k: 'hi', u: NET.uid, n: tidy(SV.name) || 'A new fairy', look: SV.look, t: SV.trail, pal: SV.pal, pet: SV.pet, b: blooms(), q: SV.q, home: homeOut(), mk: mkOut() }),
+  hello: () => ({ k: 'hi', u: NET.uid, n: tidy(SV.name) || 'A new fairy', look: SV.look, t: SV.trail, pal: SV.pal, pet: SV.pet, pw: petWear(SV.pet), b: blooms(), q: SV.q, home: homeOut(), mk: mkOut() }),
   // ---------- hearing from the others ----------
   hear(c, m) {
     if (!m || typeof m !== 'object') return;
     if (m.k === 'hi') {
       const u = tidy(m.u, 30); if (!u || u === NET.uid) return c.close(); let p = NET.pals.get(u); const isNew = !p; if (p && p.c !== c) { const o = p.c; p.c = c; NET.conns.delete(o); setTimeout(() => { try { o.close(); } catch { } }, 1500); }
-      if (!p) NET.pals.set(u, p = { uid: u, c, z: '', x: 0, y: 0, tz: 0, r: 0, sp: 0, heard: 0, lp: V(0, 0, 0) }); c.uid = u; const look = { ...DEFAULT_LOOK, hat: '' }; for (const k in LOOK) if (Number.isInteger(m.look?.[k]) && LOOK[k][m.look[k]] !== undefined) look[k] = m.look[k]; if (SHOP.some(s => s.slot === 'hat' && s.id === m.look?.hat)) look.hat = m.look.hat; look.rainbow = m.look?.rainbow ? '1' : '';
-      const q = m.pal; Object.assign(p, { name: tidy(m.n) || 'A new fairy', look, trail: ['trailstar', 'trailheart'].includes(m.t) ? m.t : '', blooms: fin(m.b, 0, 4), pet: isPet(m.pet) ? m.pet : '', pal: q && typeof q === 'object' && isCol(q.col) ? { col: q.col, hair: LOOK.hair[q.hair] ? q.hair : 0, hc: LOOK.hairColour[q.hc] ? q.hc : 0, outfit: LOOK.outfit[q.outfit] ? q.outfit : 0 } : null });
-      const key = JSON.stringify([p.name, p.look, p.pal, p.pet]); if (key !== p.key) { p.key = key; NET.hide(p); } p.col ||= PCOL.find(x => ![...NET.pals.values()].some(o => o.col === x)) || PCOL[0];
+      if (!p) NET.pals.set(u, p = { uid: u, c, z: '', x: 0, y: 0, tz: 0, r: 0, sp: 0, heard: 0, lp: V(0, 0, 0) }); c.uid = u; const look = { ...DEFAULT_LOOK, hat: '' }; for (const k in LOOK) if (Number.isInteger(m.look?.[k]) && LOOK[k][m.look[k]] !== undefined) look[k] = m.look[k]; if (SHOP.some(s => s.slot === 'hat' && s.id === m.look?.hat)) look.hat = m.look.hat; look.rainbow = Object.hasOwn(WINGID, m.look?.rainbow || '') ? String(m.look.rainbow) : ''; look.hold = Object.hasOwn(HOLD, m.look?.hold || '') ? m.look.hold : '';
+      const q = m.pal; Object.assign(p, { name: tidy(m.n) || 'A new fairy', look, trail: Object.hasOwn(TRAILS, m.t || '') ? m.t : '', pw: Object.hasOwn(PETWEAR, m.pw || '') ? m.pw : '', blooms: fin(m.b, 0, 4), pet: isPet(m.pet) ? m.pet : '', pal: q && typeof q === 'object' && isCol(q.col) ? { col: q.col, hair: LOOK.hair[q.hair] ? q.hair : 0, hc: LOOK.hairColour[q.hc] ? q.hc : 0, outfit: LOOK.outfit[q.outfit] ? q.outfit : 0 } : null });
+      const key = JSON.stringify([p.name, p.look, p.pal, p.pet, p.pw]); if (key !== p.key) { p.key = key; NET.hide(p); } p.col ||= PCOL.find(x => ![...NET.pals.values()].some(o => o.col === x)) || PCOL[0];
       p.q = fin(m.q, 0, 99); if (m.home) homeSeen(u, p.name, cleanHome(m.home)); mkSeen(p, m.mk);
       if (isNew) { NET.sent = NET.lastP = ''; NET.sendT = 0; if (playing) { sfx.get(); toast(`${p.name} is here!`, 3500); } } return NET.chips();
     }
     const p = NET.pals.get(c.uid); if (!p || p.c !== c) return;
-    if (m.k === 'p') { const z = Object.hasOwn(ZI, m.z) ? m.z : '', ho = z === 'house' ? tidy(m.h, 30) : ''; if (z !== p.z || ho !== p.hs || !!m.l !== !!p.slide) { p.z = z; p.hs = ho; p.slide = !!m.l; p.jump = 1; NET.chips(); } Object.assign(p, { x: fin(m.x), y: fin(m.y), tz: fin(m.w), r: fin(m.r, -1e4, 1e4), sp: fin(m.s, 0, 30), air: !!m.a, flap: !!m.f, dis: fin(m.d, 0, 20) | 0, move: ['wave', 'dance', 'cheer', 'sit', 'sleep', 'whee'].includes(m.e) ? m.e : '', v: fin(m.v, 0, 3) | 0, heard: Date.now() }); const f = m.g && typeof m.g === 'object' ? fin(m.g.i, 0, 1e9) : 0; if (f !== (p.fight || 0)) { p.fight = f; NET.unmud(p); NET.chips(); } p.big = !!m.g?.b; return; }
+    if (m.k === 'p') { const z = Object.hasOwn(ZI, m.z) ? m.z : '', ho = z === 'house' ? tidy(m.h, 30) : ''; if (z !== p.z || ho !== p.hs || !!m.l !== !!p.slide) { p.z = z; p.hs = ho; p.slide = !!m.l; p.jump = 1; NET.chips(); } Object.assign(p, { x: fin(m.x), y: fin(m.y), tz: fin(m.w), r: fin(m.r, -1e4, 1e4), sp: fin(m.s, 0, 30), air: !!m.a, flap: !!m.f, dis: fin(m.d, 0, 20) | 0, move: ['wave', 'dance', 'cheer', 'sit', 'sleep', 'whee'].includes(m.e) ? m.e : '', v: fin(m.v, 0, 3) | 0, fz: fin(m.u, 0, 5) | 0, heard: Date.now() }); const f = m.g && typeof m.g === 'object' ? fin(m.g.i, 0, 1e9) : 0; if (f !== (p.fight || 0)) { p.fight = f; NET.unmud(p); NET.chips(); } p.big = !!m.g?.b; return; }
     if (m.k === 'say') { const t = SAYS[m.i]; if (!t) return; if (p.m) NET.bubble(p, t); if (playing) { toast(`${p.name}: ${t}`, 3500); tone(740, .12, .1); tone(988, .18, .1, 'triangle', .1); } return; }
     if (m.k === 'spark') { if (!NET.fight || m.f !== NET.fight.i || p.gave === m.f) return; p.gave = m.f; NET.aid.push({ name: p.name, col: p.col }); sfx.chime(); return toast(`${p.name} sent you a sparkle! It will pull out a thread.`, 3500); }
     if (m.k === 'blossom') return playing && toast(`${p.name} has found wish-blossom number ${fin(m.n, 1, 4)}!`, 4000);
-    if (homeHear(p, m) || hideHear(p, m)) return;
+    if (homeHear(p, m) || hideHear(p, m) || shopHear(p, m)) return;
     if (m.k === 'dash?') return NET.asked(p, tidy(m.id, 40)); const d = NET.dash; if (!d || m.id !== d.id) return;
     if (m.k === 'dash-yes' && d.mine) { d.yes.add(p.uid); NET.count(); } if (m.k === 'dash-no' && d.mine) { d.no.add(p.uid); NET.count(); } if (m.k === 'dash-go' && p.uid === d.by) d.go = 1;
     if (m.k === 'dash-end') { d.home.push(p.uid); if (playing) toast(`${p.name} reached the top in ${fin(m.t, 0, 999).toFixed(1)} seconds!`, 4500); }
@@ -83,7 +83,7 @@ const NET = {
   wipe(o) { o.parent?.remove(o); o.traverse(c => { if (c.geometry && !c.isSprite && !Object.values(G).includes(c.geometry)) c.geometry.dispose(); if (c.isSprite) { if (c.material.map !== dotTex) c.material.map?.dispose(); c.material.dispose(); } }); },
   unbubble(p) { if (p.bub) NET.wipe(p.bub); p.bub = null; }, unmud(p) { if (p.mud) NET.wipe(p.mud); p.mud = null; },
   show(p) {
-    p.m = makeHero(p.look); p.tag = NET.label(p, p.name, .62, p.col); p.tag.position.y = 2.75; scene.add(p.m); p.jump = 1; if (p.pet) { const g = petModel(p.pet); g.position.set(-1.2, 0, -.7); p.m.add(g); p.pm = g; }
+    p.m = makeHero(p.look); p.tag = NET.label(p, p.name, .62, p.col); p.tag.position.y = 2.75; scene.add(p.m); p.jump = 1; if (p.pet) { const g = petModel(p.pet, p.pw); g.position.set(-1.2, 0, -.7); p.m.add(g); p.pm = g; }
     if (p.pal) { p.lm = makeHero({ ...DEFAULT_LOOK, hair: p.pal.hair, hairColour: p.pal.hc, outfit: p.pal.outfit, hat: '', ears: 1 }, { wingColour: p.pal.col }); p.lm.scale.setScalar(.4); const gl = new T.Sprite(new T.SpriteMaterial({ map: dotTex, color: p.pal.col, transparent: true, opacity: .45, depthWrite: false })); gl.scale.setScalar(4.4); gl.position.y = 1.2; p.lm.add(gl); scene.add(p.lm); }
   },
   hide(p) { NET.unmud(p); undisguise(p); palOff(p); if (!p.m) return; NET.unbubble(p); NET.wipe(p.m); if (p.lm) NET.wipe(p.lm); p.m = p.lm = p.pm = null; },
@@ -91,9 +91,9 @@ const NET = {
   draw(p, dt) {
     if (!NET.here(p) || p.slide || slide || !playing || !p.c?.open || Date.now() - p.heard > 12000) return NET.hide(p); if (!p.m) NET.show(p);
     const m = p.m, o = m.position, k = p.jump || Math.hypot(p.x - o.x, p.y - p.gy, p.tz - o.z) > 14 ? 1 : Math.min(1, dt * 9); p.jump = 0; p.gy = k === 1 ? p.y : p.gy + (p.y - p.gy) * Math.min(1, dt * 12); o.x += (p.x - o.x) * k; o.z += (p.tz - o.z) * k; o.y = p.gy; m.rotation.y = turn(m.rotation.y, p.r, k === 1 ? 1 : Math.min(1, dt * 11));
-    animHero(m, dt, Math.hypot(p.x - o.x, p.tz - o.z) > .06 ? p.sp : Math.min(p.sp, .4), p.air, false, { flap: p.flap }); NET.pose(m, p.move); mountPal(p, dt); if (p.flap && Math.random() < .12) burst(o.x, o.y + .8, o.z, LOOK.wingColour[p.look.wingColour], 1, 1);
+    animHero(m, dt, Math.hypot(p.x - o.x, p.tz - o.z) > .06 ? p.sp : Math.min(p.sp, .4), p.air, false, { flap: p.flap }); NET.pose(m, p.move); mountPal(p, dt); { const w = p.v || p.move === 'sit' ? 1 : sizeOf(p.fz); if (m.scale.x !== w) m.scale.setScalar(Math.abs(m.scale.x - w) < .01 ? w : m.scale.x + (w - m.scale.x) * Math.min(1, dt * 5)); if (p.fz > 2) fizzFx(p.fz, o.x, o.y, o.z); } if (p.flap && Math.random() < .12) burst(o.x, o.y + .8, o.z, LOOK.wingColour[p.look.wingColour], 1, 1);
     if (hideDraw(p)) return;
-    if (p.trail && p.sp > 3 && Math.random() < .35) burst(o.x, o.y + .5, o.z, p.trail === 'trailstar' ? '#ffe066' : pick(['#ff7fa8', '#ffb35a', '#ffe66a', '#8ff0a0', '#7fd8ff', '#b79aff']), 1, .8);
+    if (p.trail && p.sp > 3 && Math.random() < .35) burst(o.x, o.y + .5, o.z, pick(TRAILS[p.trail]), 1, .8);
     if (p.bub && (p.bt -= dt) < 0) NET.unbubble(p);
     if (p.pm) animCritter(p.pm, dt, p.sp > .5);
     if (p.lm) { const l = p.lp, a = p.r + PI / 2; const t = k === 1 ? 1 : Math.min(1, dt * 5); l.x += (o.x + Math.sin(a) * 1.25 - l.x) * t; l.y += (o.y + 1.75 + Math.sin(clock * 2.4 + 1) * .16 - l.y) * t; l.z += (o.z + Math.cos(a) * 1.25 - l.z) * t; p.lm.position.copy(l); p.lm.rotation.y = m.rotation.y; animHero(p.lm, dt, 0, true, false, { flap: 1 }); }
@@ -104,7 +104,7 @@ const NET = {
     if (!NET.code) return; const now = Date.now();
     if (now > NET.dialT) { NET.dialT = now + 5000 + Math.random() * 1500; NET.dial(); for (const c of [...NET.conns]) if (now - c.last > 16000) { NET.conns.delete(c); try { c.close(); } catch { } const p = NET.pals.get(c.uid); if (p && p.c === c) NET.drop(p); } }
     if (NET.pals.size && now > NET.sendT) {
-      const m = { k: 'p', z: playing ? Z.id : '', h: Z.id === 'house' ? houseOf || NET.uid : undefined, d: disguise || undefined, v: rideFlag(), x: +me.p.x.toFixed(2), y: +me.p.y.toFixed(2), w: +me.p.z.toFixed(2), r: +(me.yaw % (PI * 2)).toFixed(2), s: +me.sp.toFixed(1), a: me.air > .06 ? 1 : 0, f: flying ? 1 : 0, l: slide ? 1 : 0, e: NET.moveT > 0 ? NET.move : '', g: NET.fight }, s = JSON.stringify(m); if (s !== NET.lastP || now - NET.lastSent > 900) { NET.lastP = s; NET.lastSent = now; NET.send(m); } NET.sendT = now + 110;
+      const m = { k: 'p', z: playing ? Z.id : '', h: Z.id === 'house' ? houseOf || NET.uid : undefined, d: disguise || undefined, v: rideFlag(), u: fizz && !hs ? fizz.n : 0, x: +me.p.x.toFixed(2), y: +me.p.y.toFixed(2), w: +me.p.z.toFixed(2), r: +(me.yaw % (PI * 2)).toFixed(2), s: +me.sp.toFixed(1), a: me.air > .06 ? 1 : 0, f: flying ? 1 : 0, l: slide ? 1 : 0, e: NET.moveT > 0 ? NET.move : '', g: NET.fight }, s = JSON.stringify(m); if (s !== NET.lastP || now - NET.lastSent > 900) { NET.lastP = s; NET.lastSent = now; NET.send(m); } NET.sendT = now + 110;
       const h = JSON.stringify(NET.hello()); if (h !== NET.sent && !(view && busy)) { NET.sent = h; NET.send(NET.hello()); const b = blooms(); if (NET.had !== undefined && b > NET.had) NET.send({ k: 'blossom', n: b }); NET.had = b; }
     }
     for (const p of [...NET.pals.values()]) NET.draw(p, dt);
