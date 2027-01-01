@@ -43,7 +43,9 @@ Knock on the green door with three little lights, at the foot of the Tree. It op
 
 ## The Land That Went Missing
 
-A longer story, for after the main one. Look for Button, the mushroom fairy in the toadstool hat. All the animals of the Tree vanish in one night, along with a whole land that nobody remembers, and a tall dark thing called the Shush is listening. Chapters one to five are here. Chapter five, Ten More Knots, goes down into the dark under the roots of the Tree, and is the scary one. The **Story map** in the acorn menu shows every chapter of every story, tells you what has happened so far, and lets you play finished chapters of this one again. If Grizzle's story is half done, finish that first.
+A longer story, for after the main one. Look for Button, the mushroom fairy in the toadstool hat. All the animals of the Tree vanish in one night, along with a whole land that nobody remembers, and a tall dark thing called the Shush is listening. Chapters one to six are here. Chapter five, Ten More Knots, goes down into the dark under the roots of the Tree, and is the scary one. The **Story map** in the acorn menu shows every chapter of every story, tells you what has happened so far, and lets you play finished chapters of this one again. If Grizzle's story is half done, finish that first.
+
+Chapter six, Nobody's Name, happens in the Library of Lost Names. Everybody's name is going out, even the player's own, up in the corner of the screen. It always comes back at the end, and the saved name is never touched. There is a new kind of mission: find the jars, and when the candles go out, get into a wardrobe and keep still.
 
 ## How scary?
 

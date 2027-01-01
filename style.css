@@ -196,3 +196,5 @@ body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;backg
 .spell .opts{grid-template-columns:1fr 1fr}
 /* the dark closing in */
 #gloom{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 55%,transparent 30%,#05030acc 78%,#020105 100%)}
+/* looking out through the crack in the wardrobe doors */
+#slit{position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,#0000 0 46px,#0005 46px 50px),linear-gradient(90deg,#1c100c 0,#2e1c15 30%,#120a08 33%,#0000 35.5%,#0000 64.5%,#120a08 67%,#2e1c15 70%,#1c100c 100%)}#slit[hidden]{display:none}
