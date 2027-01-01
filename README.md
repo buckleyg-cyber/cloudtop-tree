@@ -9,6 +9,18 @@ A fairy adventure up a giant magic tree, with maths, word and general knowledge 
 
 Up to eight devices can share a code. Everybody keeps their own story, question level and petals. Players can only send ready-made phrases, and only people with the code can join. Do not put a family code in this repository.
 
+## Keeping stories safe
+
+Progress is saved on each device, with a second copy in case the first is damaged. **New story** keeps the old one: look for **Other stories** on the title page, which also lets two children share one tablet.
+
+Safari can clear a website's saves if nobody opens it for about a week. To avoid that on an iPad, open the acorn menu, choose **For grown-ups** and follow the three steps to put the game on the Home Screen. The save code it gives you holds your family code too, so keep it private.
+
+After the first visit the game also works without the internet.
+
+## Controls
+
+Left thumb to move, anywhere else to look around, and hold **Fly** to go up. Every button works while you are walking. Tap a person, a door or a treasure on the ground to fly over to it.
+
 ## Your treehouse
 
 The little round door at the foot of the Tree opens on to a room of your own. Tap the paintbrush to decorate: buy furniture with petals, drag it about, turn it, change its colour, and pick wallpaper and floors. Anything bought can be given back for the same price. Anybody with your family code can visit, leave a present, and join in with the piano and the party music box.
@@ -31,7 +43,7 @@ Knock on the green door with three little lights, at the foot of the Tree. It op
 
 ## The Land That Went Missing
 
-A longer story, for after the main one. Look for Button, the mushroom fairy in the toadstool hat. All the animals of the Tree vanish in one night, along with a whole land that nobody remembers, and a tall dark thing called the Hush is listening. Chapters one to three are here. The story so far is in the acorn menu. If Grizzle's story is half done, finish that first.
+A longer story, for after the main one. Look for Button, the mushroom fairy in the toadstool hat. All the animals of the Tree vanish in one night, along with a whole land that nobody remembers, and a tall dark thing called the Shush is listening. Chapters one to three are here. The story so far is in the acorn menu. If Grizzle's story is half done, finish that first.
 
 ## Things to buy
 
@@ -61,5 +73,6 @@ Over 80 topics across maths, English and general knowledge. Many are hands-on: t
 
 - Plain HTML, CSS and JavaScript, with nothing to build. GitHub Pages serves the files as they are.
 - Progress is saved in the browser on each device.
+- `sw.js` keeps the whole game on the device as one complete set. When anything changes, raise the number at the top of `sw.js` and every `?v=` number in `index.html` to match, or devices will keep the old version.
 - Devices link directly to each other with WebRTC. The free public PeerJS service introduces them to each other, and may relay the link if a direct one is not possible.
 - `vendor/` holds [three.js](https://threejs.org) and [PeerJS](https://peerjs.com), both under the MIT licence, and the Andika and Berkshire Swash fonts, under the SIL Open Font Licence.
