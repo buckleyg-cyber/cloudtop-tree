@@ -71,6 +71,7 @@ const MOODS = {
   night: { sky: ['#0a1236', '#26366e', '#5a62a6'], fog: ['#26335f', 20, 105], sun: ['#a9bcff', 1.15], hemi: ['#8a9cf0', '#2a3058', 1.25], star: 1, cloud: .25, sat: 1.05, halo: .8 },
   grey: { sky: ['#8f949e', '#b9bdc4', '#d5d6d8'], fog: ['#b4b7bd', 16, 95], sun: ['#e6e8ee', 1.5], hemi: ['#dfe3ea', '#85888e', 1.6], star: 0, cloud: .9, sat: .3, halo: .2 },
   dread: { sky: ['#05060f', '#151a36', '#31385e'], fog: ['#161b36', 7, 48], sun: ['#8fa0e0', .75], hemi: ['#6676b8', '#171a30', .95], star: .25, cloud: .5, sat: .5, halo: .5 },
+  feast: { sky: ['#4f9fe8', '#a8dcf6', '#fff0d0'], fog: ['#cfe8e0', 45, 190], sun: ['#fff0c8', 2.5], hemi: ['#e8f4ff', '#8aa878', 1.7], star: 0, cloud: .8, sat: 1.15, halo: .5 },
   dusk: { sky: ['#40407a', '#e08a78', '#ffcf8e'], fog: ['#d99a86', 40, 165], sun: ['#ffb474', 2], hemi: ['#f0c0c8', '#705a70', 1.45], star: .2, cloud: .9, sat: 1.1, halo: .5 },
 };
 function mood(name = '', now) { if (FX.mood === name && !now) return; FX.mood = name; if (MOODS[name]) { FX.cfg = MOODS[name]; FX.was = FX.k > .01 && Z ? lightNow() : null; if (FX.was) FX.k = 0; } if (now) FX.k = name ? 1 : 0; FX.dirty = true; }

@@ -155,7 +155,7 @@ function buildZone(id) {
     scatter(120, (x, z) => { const c = ['#7ff0d8', '#ff9ad0', '#9fb4ff', '#ffe08a'][Math.floor(rnd() * 4)], s = .5 + rnd() * .8; put([P('tap', '#d8dcff', 0, .5, 0, .3, 1, .3)], x, z, s); glow.push(...at([P('half', c, 0, .85, 0, 1.3, 1, 1.3)], x, Z.h(x, z) - .08, z, s)); }, [[0, 7, 8]]);
     scatter(26, (x, z) => { const c = FLOWERS[Math.floor(rnd() * 4)], s = 1 + rnd(), y = Z.h(x, z); put([P('cap', '#4a8a8a', 0, .9, 0, .14, 1.4, .14)], x, z, s, 0, .2); glow.push(...at([0, 1, 2, 3, 4, 5].map(i => P('sph', c, Math.cos(i * 1.05) * .5, 1.9, Math.sin(i * 1.05) * .5, .75, .2, .45, 0, -i * 1.05, .5)).concat(P('sph', '#fff', 0, 1.95, 0, .4)), x, y, z, s)); }, clear); [[3, 34, 0], [-4, 23, PI], [3, -20, 0], [-3, -26, PI]].forEach(a => lamp(...a, '#a8f0ff'));
   }
-  if (W) wideBuild(id, W, K); if (id === 'lost') lostBuild(K);
+  if (W) wideBuild(id, W, K); if (id === 'lost') { lostBuild(K); ch4Build(K); }
   if (id === 'house') homeBuild(Z);
   else if (info.room !== undefined) {
     const n = info.room, [, wall, wood, acc] = ROOMS[n]; Z.R = 6.3; Z.room = 1; S.exit = { x: 0, z: 6.2, y: 0 }; S.keeper = { x: 0, z: -2.6 };
@@ -171,7 +171,7 @@ function buildZone(id) {
     if (n === 3) { for (const [a, r, c] of [[PI - .5, 1.3, '#f0c04a'], [PI + .5, 1, '#e8794a'], [PI + 1.1, .8, '#5fc0b0'], [PI - 1.1, .9, '#b48aff']]) { const gear = [P(new T.TorusGeometry(r * .8, r * .24, 8, 22), c, 0, 0, 0), P('cyl', c, 0, 0, 0, r * .5, .3, r * .5, PI / 2), ...[0, 1, 2].map(i => P('box', c, 0, 0, 0, r * 1.7, .16, .14, 0, 0, i * PI / 3)), ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => P('box', c, Math.cos(i * .628) * r * 1.05, Math.sin(i * .628) * r * 1.05, 0, .26, .26, .26, 0, 0, i * .628))], m = merge(gear, soft); m.position.set(Math.sin(a) * 6.9, 3 + r, Math.cos(a) * 6.9); m.rotation.order = 'YXZ'; m.rotation.y = a; Z.g.add(m); Z.tick.push(t => m.rotation.z = t * (r > 1 ? .5 : -.8)); } R0([P('box', '#a8744a', 0, .9, 0, 3, .2, 1.2), ...[-1.3, 1.3].map(x => P('box', '#8a5a3c', x, .45, 0, .16, .9, 1)), P('tap', '#d0d6e4', -.7, 1.3, 0, .5, .6, .5), P('half', '#ffd24a', .5, 1, 0, .8, 1, .8)], PI, 5.4); solid(PI, 1.4, 5.4); }
     if (id === 'den') denBuild(K, deck, R0, solid);
   } else if (id !== 'tree') { const d = makeDoor('#ff7ab0', '#fff4c8'), y = Z.hh ? 0 : Z.h(S.exit.x, S.exit.z); d.position.set(S.exit.x, y, S.exit.z); d.rotation.y = PI + Math.sign(S.exit.x) * .4; const l = sprite('Back to the Tree', { h: .7 }); l.position.y = 4.9; d.add(l); Z.g.add(d); Z.solids.push({ x: S.exit.x, z: S.exit.z + .3, r: .9, bot: -5, top: y + 4 }); }
-  if (W) { ridesBuild(K); tale2Build(K); makeBuild(K); shopBuild(K); seasonBuild(K); sagaBuild(K); if (id === 'tree') denDoor(K); LEARN.bed(K); }
+  if (W) { ridesBuild(K); tale2Build(K); makeBuild(K); shopBuild(K); seasonBuild(K); sagaBuild(K); if (id === 'tree') denDoor(K); LEARN.bed(K); ch4Build(K); MAGIC.build(K); }
   Z.top = (x, z, y = 999) => { let f = Z.h(x, z); for (const p of Z.plats) if (p.top <= y + .6 && p.top > f && Math.hypot(x - p.x, z - p.z) < p.r) f = p.top; return f; };
   for (const k in S) if (S[k].y === undefined) S[k].y = Z.top(S[k].x, S[k].z);
   for (const l of [Z.finds, Z.acorns]) for (const f of l) f[1] = Math.max(f[1], Z.top(f[0], f[2], f[1]) + 1);

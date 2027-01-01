@@ -43,7 +43,11 @@ Knock on the green door with three little lights, at the foot of the Tree. It op
 
 ## The Land That Went Missing
 
-A longer story, for after the main one. Look for Button, the mushroom fairy in the toadstool hat. All the animals of the Tree vanish in one night, along with a whole land that nobody remembers, and a tall dark thing called the Shush is listening. Chapters one to three are here. The **Story map** in the acorn menu shows every chapter of every story, tells you what has happened so far, and lets you play finished chapters of this one again. If Grizzle's story is half done, finish that first.
+A longer story, for after the main one. Look for Button, the mushroom fairy in the toadstool hat. All the animals of the Tree vanish in one night, along with a whole land that nobody remembers, and a tall dark thing called the Shush is listening. Chapters one to four are here. The **Story map** in the acorn menu shows every chapter of every story, tells you what has happened so far, and lets you play finished chapters of this one again. If Grizzle's story is half done, finish that first.
+
+## Fairy magic
+
+Once the first story gets going, two things in every land are waiting for a spell: a flower that is fast asleep, a cracked wishing well, a very small green shoot. The working out is the spell. Grow a stalk by adding pieces to an exact height, wake a flower by spelling a word one petal at a time, mend a well with fractions that make one whole, light an arch by finishing a number pattern, share dewdrops out fairly, and turn a gloomy tree round with opposites. Each has three levels. What you mend stays mended, and does something: the stalk can be climbed, the flower is bouncy, the well grants one wish a day. The list is in the acorn menu, under "Fairy magic".
 
 ## Things to buy
 
