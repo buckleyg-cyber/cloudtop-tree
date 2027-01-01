@@ -166,7 +166,7 @@ function buildZone(id) {
     scatter(120, (x, z) => { const c = ['#7ff0d8', '#ff9ad0', '#9fb4ff', '#ffe08a'][Math.floor(rnd() * 4)], s = .5 + rnd() * .8; put([P('tap', '#d8dcff', 0, .5, 0, .3, 1, .3)], x, z, s); glow.push(...at([P('half', c, 0, .85, 0, 1.3, 1, 1.3)], x, Z.h(x, z) - .08, z, s)); }, [[0, 7, 8]]);
     scatter(26, (x, z) => { const c = FLOWERS[Math.floor(rnd() * 4)], s = 1 + rnd(), y = Z.h(x, z); put([P('cap', '#4a8a8a', 0, .9, 0, .14, 1.4, .14)], x, z, s, 0, .2); glow.push(...at([0, 1, 2, 3, 4, 5].map(i => P('sph', c, Math.cos(i * 1.05) * .5, 1.9, Math.sin(i * 1.05) * .5, .75, .2, .45, 0, -i * 1.05, .5)).concat(P('sph', '#fff', 0, 1.95, 0, .4)), x, y, z, s)); }, clear); [[3, 34, 0], [-4, 23, PI], [3, -20, 0], [-3, -26, PI]].forEach(a => lamp(...a, '#a8f0ff'));
   }
-  if (W) wideBuild(id, W, K); if (id === 'lost') { lostBuild(K); ch4Build(K); }
+  if (W) wideBuild(id, W, K); if (id === 'lost') { lostBuild(K); ch4Build(K); } if (id === 'under') ch5Build(K);
   if (id === 'house') homeBuild(Z);
   else if (info.room !== undefined) {
     const n = info.room, [, wall, wood, acc] = ROOMS[n]; Z.R = 6.3; Z.room = 1; S.exit = { x: 0, z: 6.2, y: 0 }; S.keeper = { x: 0, z: -2.6 };

@@ -43,7 +43,17 @@ Knock on the green door with three little lights, at the foot of the Tree. It op
 
 ## The Land That Went Missing
 
-A longer story, for after the main one. Look for Button, the mushroom fairy in the toadstool hat. All the animals of the Tree vanish in one night, along with a whole land that nobody remembers, and a tall dark thing called the Shush is listening. Chapters one to four are here. The **Story map** in the acorn menu shows every chapter of every story, tells you what has happened so far, and lets you play finished chapters of this one again. If Grizzle's story is half done, finish that first.
+A longer story, for after the main one. Look for Button, the mushroom fairy in the toadstool hat. All the animals of the Tree vanish in one night, along with a whole land that nobody remembers, and a tall dark thing called the Shush is listening. Chapters one to five are here. Chapter five, Ten More Knots, goes down into the dark under the roots of the Tree, and is the scary one. The **Story map** in the acorn menu shows every chapter of every story, tells you what has happened so far, and lets you play finished chapters of this one again. If Grizzle's story is half done, finish that first.
+
+## How scary?
+
+Each child chooses, the first time they open their story, and can change it in the acorn menu under **Spooky things**. It changes only their own story, even when everybody is playing together.
+
+- **Cosy**: soft sounds and slow chases. Nothing jumps out.
+- **Spooky**: a heartbeat, whispers, eyes in the dark, and statues that move when your fairy is not looking. Being caught makes you jump.
+- **Very spooky**: all of that, faster, with something tall that follows at a distance. Now and then the lanterns go out without warning.
+
+**Lights Out**, on the same page, is a game: run from lantern to lantern before something catches you. At every level nobody is hurt, nothing is lost, and there are no flashing lights. Being caught means going back a few steps, and each try is a little easier.
 
 ## Fairy magic
 

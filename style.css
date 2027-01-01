@@ -194,3 +194,5 @@ body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;backg
 .spells6{display:flex;gap:12px;flex-wrap:wrap;margin:10px 0}.spells6 span{text-align:center;min-width:54px}.spells6 i{display:block;width:40px;height:40px;margin:0 auto 4px;border-radius:50% 50% 50% 8px;background:var(--sp)}.spells6 .no i{background:#12282a;box-shadow:inset 0 0 0 3px #4a6a68}
 @media(max-height:460px){.pole{height:110px}.pie{width:104px;height:104px}.petal{min-width:44px;min-height:44px;font-size:22px}.lamps i{line-height:42px;min-width:44px;font-size:18px}.buds span{width:44px;height:44px}.buds i{font-size:17px}.bigw{font-size:26px}}
 .spell .opts{grid-template-columns:1fr 1fr}
+/* the dark closing in */
+#gloom{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 55%,transparent 30%,#05030acc 78%,#020105 100%)}
