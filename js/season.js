@@ -20,7 +20,7 @@ Object.assign(FURN, {
 }); FTABS[2][1].push('xtree'); FTABS[4][1].push('eggs', 'jack');
 if (snowy) { Object.assign(ZI.tree, { sky: ['#5b93d0', '#cfe6f6', '#ffeef0'], fog: ['#e2eef8', 70, 205], hemi: ['#f0f7ff', '#b4c4dc', 1.75], sun: ['#fff4ea', 2.1], mote: '#ffffff', snow: 1 }); WIDE.tree.kinds = () => [PROPS.pine('#e6f0fa', '#cfe0f2'), PROPS.pine('#4f9468', '#e6f0fa'), PROPS.oak('#e4eef8', '#ffffff'), PROPS.oak('#f0a0c0', '#fff2f6'), PROPS.pine('#e6f0fa', '#5f9a98')]; }
 if (SEASON === 'spook') Object.assign(ZI.tree, { sky: ['#3d3478', '#b8688a', '#ffb878'], fog: ['#c98a90', 60, 195], hemi: ['#ffe4e8', '#8a7a86', 1.8], sun: ['#ffd0a0', 2.2], mote: '#ffb060' });
-const snowTint = c => snowy && !['#e6cb96', '#dcc89a'].includes(c) ? lite(c, .8) : c;
+const snowed = {}, snowTint = c => snowy && !['#e6cb96', '#dcc89a'].includes(c) ? snowed[c] ||= lite(c, .8) : c;
 let SPOTS8 = [];
 function seasonBuild(K) {
   const { Z, S, deco, glow } = K; if (Z.id !== 'tree' || !SEASON) { if (Z.id === 'tree') SPOTS8 = []; return; } const put = (p, g, d, s = 1, r = 0, sol = .6) => { const y = Z.h(d.x, d.z) - .05; deco.push(...at(p, d.x, y, d.z, s, r)); if (g) glow.push(...at(g, d.x, y, d.z, s, r)); if (sol) Z.solids.push({ x: d.x, z: d.z, r: sol * s, top: y + 2 }); }, spot = (x, z, r = 2) => { const d = clearSpot(Z, x, z, r); Object.assign(S, { ['deck' + Object.keys(S).length]: d }); return d; };

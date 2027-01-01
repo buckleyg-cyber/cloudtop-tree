@@ -63,7 +63,7 @@ Tap the camera button to pose, take a picture and choose a border. The album hol
 
 ## Riddles and treasure
 
-The board near the Tree lets everybody set riddles and hide treasure for the rest of the family. All of it is made from choices, with no free typing. The little fairies have riddles and treasure too.
+The board near the Tree lets everybody set riddles and hide treasure for the rest of the family. All of it is made from choices, with no free typing. Treasure can also have a trail: up to three clues, laid one at a time, and then the treasure. Each clue is a blue envelope that only opens for a right answer, and the question is always set at the level of whoever finds it, so a trail works for every age in the family. The little fairies have riddles, treasure and trails too.
 
 ## Seasons
 

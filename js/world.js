@@ -4,11 +4,22 @@ const seeded = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
 const wob = (x, z) => Math.sin(x * .13 + 1.7) * Math.cos(z * .11) + Math.sin(x * .31 + z * .23) * .4;
 const sstep = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 // Ground made of tiles, fine in the middle and coarser further out, so big lands stay quick to draw.
-function wideGround(R0, h, colour, inner = 64) {
-  wideGround.colour = colour;  const ax = [], g = new T.Group(); for (let v = 0; v < R0 + 34; v += v < inner ? 1.6 : 2.5) ax.push(v); const A = [...ax.slice(1).reverse().map(v => -v), ...ax], N = A.length - 1, per = Math.ceil(N / 6), H = A.map(x => A.map(z => h(x, z))), k = new T.Color(), C = A.map(() => []);
-  for (let I = 0; I < N; I += per) for (let J = 0; J < N; J += per) { const pos = [], col = []; for (let i = I; i < Math.min(N, I + per); i++) for (let j = J; j < Math.min(N, J + per); j++) for (const t of [[[i, j], [i, j + 1], [i + 1, j]], [[i, j + 1], [i + 1, j + 1], [i + 1, j]]]) { const x = (A[t[0][0]] + A[t[1][0]] + A[t[2][0]]) / 3, z = (A[t[0][1]] + A[t[1][1]] + A[t[2][1]]) / 3; const r = Math.hypot(x, z), soft_ = r > inner - 2; if (r > R0 + 34) continue; if (!soft_) k.set(colour(x, z, h(x, z))); const s = .96 + Math.random() * .07; for (const [a, b] of t) { if (soft_) k.set(C[a][b] ||= colour(A[a], A[b], H[a][b])); pos.push(A[a], H[a][b], A[b]); col.push(k.r * s, k.g * s, k.b * s); } }
-    if (!pos.length) continue; const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); b.setAttribute('color', new T.Float32BufferAttribute(col, 3)); b.computeVertexNormals(); const m = new T.Mesh(b, flat); m.receiveShadow = true; g.add(m); }
+function wideGround(R0, h, colour, inner = 64) { // smooth hills, with the colours painted on a picture so that the paths have soft edges
+  wideGround.colour = colour; const ax = [], g = new T.Group(); for (let v = 0; v < R0 + 34; v += v < inner ? 1.6 : 2.5) ax.push(v); const A = [...ax.slice(1).reverse().map(v => -v), ...ax], N = A.length - 1, per = Math.ceil(N / 6), H = A.map(x => Float32Array.from(A, z => h(x, z))), W = A[N], L = W * 2, cl = i => i < 0 ? 0 : i > N ? N : i, mat = turfMat(paintGround(A, H, L, colour), L);
+  for (let I = 0; I < N; I += per) for (let J = 0; J < N; J += per) {
+    const pos = [], nor = [], uv = [], ix = [], I1 = Math.min(N, I + per), J1 = Math.min(N, J + per), w = J1 - J + 1;
+    for (let i = I; i <= I1; i++) for (let j = J; j <= J1; j++) { const a = (H[cl(i + 1)][j] - H[cl(i - 1)][j]) / (A[cl(i + 1)] - A[cl(i - 1)]), b = (H[i][cl(j + 1)] - H[i][cl(j - 1)]) / (A[cl(j + 1)] - A[cl(j - 1)]), d = Math.hypot(a, b, 1); pos.push(A[i], H[i][j], A[j]); nor.push(-a / d, 1 / d, -b / d); uv.push(A[i] / L + .5, A[j] / L + .5); }
+    for (let i = I; i < I1; i++) for (let j = J; j < J1; j++) { if (Math.hypot((A[i] + A[i + 1]) / 2, (A[j] + A[j + 1]) / 2) > R0 + 34) continue; const a = (i - I) * w + j - J; ix.push(a, a + 1, a + w, a + 1, a + w + 1, a + w); }
+    if (!ix.length) continue; const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); b.setAttribute('normal', new T.Float32BufferAttribute(nor, 3)); b.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); b.setIndex(ix); const m = new T.Mesh(b, mat); m.receiveShadow = true; g.add(m);
+  }
   return g;
+}
+function paintGround(A, H, L, colour) { // look up the colour every few dots, and only look closely where it changes
+  const M = L > 200 ? 1024 : 512, S = 4, px = new Uint8Array(M * M * 4), N = A.length - 1, seen = new Map(), k = new T.Color(), at_ = new Int16Array(M + 1), fr = new Float32Array(M + 1), P_ = i => (i + .5) / M * L - L / 2; for (let i = 0, a = 0; i <= M; i++) { const x = P_(i); while (a < N - 1 && A[a + 1] < x) a++; at_[i] = a; fr[i] = clamp((x - A[a]) / (A[a + 1] - A[a]), 0, 1); }
+  const look = (i, j) => { const a = at_[i], b = at_[j], f = fr[i], e = fr[j], y = (H[a][b] * (1 - f) + H[a + 1][b] * f) * (1 - e) + (H[a][b + 1] * (1 - f) + H[a + 1][b + 1] * f) * e, c = colour(P_(i), P_(j), y); let v = seen.get(c); if (v === undefined) { v = k.set(c).getHex(); if (typeof c === 'string') seen.set(c, v); } return v; }, put = (i, j, v) => { const q = (j * M + i) * 4; px[q] = v >> 16; px[q + 1] = v >> 8 & 255; px[q + 2] = v & 255; px[q + 3] = 255; };
+  let row = null; for (let i = 0; i < M; i += S) { const q = row || Array.from({ length: M / S + 1 }, (_, j) => look(i, j * S)), nx = Array.from({ length: M / S + 1 }, (_, j) => look(i + S, j * S)); for (let j = 0; j < M; j += S) { const n = j / S, c = q[n], same = c === q[n + 1] && c === nx[n] && c === nx[n + 1]; for (let a = 0; a < S; a++) for (let b = 0; b < S; b++) put(i + a, j + b, same ? c : look(i + a, j + b)); } row = nx; }
+  for (const d of [4, M * 4]) { const o = px.slice(); for (let q = d; q < px.length - d; q++) px[q] = o[q - d] + 2 * o[q] + o[q + d] + 2 >> 2; }
+  const t = new T.DataTexture(px, M, M); t.colorSpace = T.SRGBColorSpace; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t;
 }
 function ground(size, seg, h, colour) {
   const g = new T.PlaneGeometry(size, size, seg, seg).rotateX(-PI / 2), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, h(p.getX(i), p.getZ(i)));
@@ -17,8 +28,8 @@ function ground(size, seg, h, colour) {
   n.setAttribute('color', new T.BufferAttribute(c, 3)); n.computeVertexNormals(); const m = new T.Mesh(n, flat); m.receiveShadow = true; return m;
 }
 const near = (list, x, z, pad) => list.some(([a, b, r]) => Math.hypot(x - a, z - b) < r + pad);
-const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); };
-const pathD = (P, x, z) => Math.min(...P.map(([a, b]) => segD(x, z, a, b)));
+const segD = (x, z, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz))); const u = x - a[0] - dx * t, v = z - a[1] - dz * t; return Math.sqrt(u * u + v * v); };
+const pathD = (P, x, z) => { let m = Infinity; for (let i = 0; i < P.length; i++) { const d = segD(x, z, P[i][0], P[i][1]); if (d < m) m = d; } return m; };
 
 const ZI = {
   tree: { name: 'The Cloudtop Tree', sky: ['#4aa3d8', '#bfe9ee', '#fff0c9'], fog: ['#cfeee6', 70, 205], sun: ['#fff0cf', 2.4], hemi: ['#e2f6ff', '#86a866', 1.8], start: [0, 33], mote: '#fff3a8', scale: [0, 2, 4, 7, 9] },

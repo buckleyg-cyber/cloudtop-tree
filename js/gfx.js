@@ -26,6 +26,11 @@ function skyMesh(info) {
   m.renderOrder = -2; m.frustumCulled = false; m.userData.u = u; return m;
 }
 
+// ---------- the ground: soft paths, and a little roughness underfoot ----------
+function turfMat(map, size) {
+  const m = new T.MeshLambertMaterial({ map }); m.onBeforeCompile = s => { s.uniforms.uSize = { value: size }; s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uSize; ${NOISE}`).replace('#include <map_fragment>', '{ vec2 g_ = vMapUv * uSize, j_ = vec2(0.); float f_ = 1. - smoothstep(18., 60., length(vViewPosition)); if (f_ > .01) j_ = (vec2(vn(g_ * 2.7) + vn(g_ * 7.9), vn(g_ * 2.7 + 40.) + vn(g_ * 7.9 + 40.)) - 1.) * f_; diffuseColor *= texture2D(map, vMapUv + j_ * .85 / uSize); float n_ = (vn(g_ * .33) - .5) * .13; if (f_ > .01) n_ += ((vn(g_ * 1.9) - .5) * .12 + (vn(g_ * vec2(7.3, 6.1)) - .5) * .13) * f_; diffuseColor.rgb *= 1. + n_; }'); }; return m;
+}
+
 // ---------- water: ripples, sparkle, and foam where it meets the land ----------
 function waterMesh(x0, z0, r, colour, y, h, dark = false) {
   const big = r > 60, n = big ? 110 : 30, g = new T.PlaneGeometry(r * 2, r * 2, n, n).rotateX(-PI / 2), p = g.attributes.position, d = new Float32Array(p.count); for (let i = 0; i < p.count; i++) { const x = p.getX(i), z = p.getZ(i), l = Math.hypot(x, z); d[i] = y - h(x + x0, z + z0); if (l > r) d[i] = Math.min(d[i], r - l); } g.setAttribute('deep', new T.BufferAttribute(d, 1));

@@ -1,6 +1,6 @@
 // Playing without the internet. The whole game is kept on the device as one complete set, so old and new files are never mixed.
 // V must match the ?v= number in index.html. Raising it is what tells every device that there is a new version.
-const V = 3, NAME = n => 'cloudtop-v' + n, PAGE = new URL('./', location).href;
+const V = 4, NAME = n => 'cloudtop-v' + n, PAGE = new URL('./', location).href;
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const get = async u => { const r = await fetch(new Request(u, { cache: 'reload' })); if (!r.ok) throw new Error(r.status + ' ' + u); return r; };
