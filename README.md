@@ -25,6 +25,14 @@ Tap the paw button to stroke, feed, name and ride your pet, and to teach it tric
 
 Once the four wish-blossoms are planted, Grizzle the goblin needs help to find out who is taking everybody's music.
 
+## The Cloudtop Secret Society
+
+Knock on the green door with three little lights, at the foot of the Tree. It opens a little way into the main story. Inside is Nettle, who hands out missions: three new ones a day and one big one a week, then as much practice as you like. They mix following footprints, tailing somebody without being seen, creeping past lookouts, cracking codes, reading maps, freeing glow-moths against the clock and taking a photograph as proof. Stars earn ranks, from Acorn Scout to Guardian of the Tree, and ranks earn gadgets and hats.
+
+## The Land That Went Missing
+
+A longer story, for after the main one. Look for Button, the mushroom fairy in the toadstool hat. All the animals of the Tree vanish in one night, along with a whole land that nobody remembers, and a tall dark thing called the Hush is listening. Chapters one to three are here. The story so far is in the acorn menu. If Grizzle's story is half done, finish that first.
+
 ## Things to buy
 
 Petals are earned by answering questions, helping people, races and treasure. There are three places to spend them:

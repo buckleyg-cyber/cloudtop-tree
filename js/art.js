@@ -12,12 +12,12 @@ const P = (g, color, x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx, rx = 0, ry =
 function merge(parts, mat = flat, shadow = true) {
   const geos = parts.map(p => { const g = (p.g.index ? p.g.toNonIndexed() : p.g.clone()).applyMatrix4(p.m); return [g, new T.Color(p.color)]; });
   const n = geos.reduce((s, [g]) => s + g.attributes.position.count, 0);
-  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3);
-  let o = 0;
-  for (const [g, c] of geos) { pos.set(g.attributes.position.array, o); nor.set(g.attributes.normal.array, o); for (let i = 0; i < g.attributes.position.count; i++) col.set([c.r, c.g, c.b], o + i * 3); o += g.attributes.position.array.length; g.dispose(); }
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = new Float32Array(n * 3), leafy = mat === flat && parts.some(p => p.g === G.ico), sw = leafy && new Float32Array(n);
+  let o = 0, pi_ = 0;
+  for (const [g, c] of geos) { if (leafy && parts[pi_++].g === G.ico) sw.fill(1, o / 3, o / 3 + g.attributes.position.count); pos.set(g.attributes.position.array, o); nor.set(g.attributes.normal.array, o); for (let i = 0; i < g.attributes.position.count; i++) col.set([c.r, c.g, c.b], o + i * 3); o += g.attributes.position.array.length; g.dispose(); }
   const b = new T.BufferGeometry();
   b.setAttribute('position', new T.BufferAttribute(pos, 3)); b.setAttribute('normal', new T.BufferAttribute(nor, 3)); b.setAttribute('color', new T.BufferAttribute(col, 3));
-  const m = new T.Mesh(b, mat); m.castShadow = m.receiveShadow = shadow; return m;
+  if (leafy) b.setAttribute('sway', new T.BufferAttribute(sw, 1)); const m = new T.Mesh(b, mat); m.castShadow = m.receiveShadow = shadow; return m;
 }
 // merges by map square, so squares out of sight cost nothing to draw
 function mergeChunks(parts, mat, shadow = true, size = 42) { const m = new Map(), g = new T.Group(); for (const p of parts) { const k = Math.floor(p.m.elements[12] / size) + ',' + Math.floor(p.m.elements[14] / size); m.has(k) ? m.get(k).push(p) : m.set(k, [p]); } for (const l of m.values()) g.add(merge(l, mat, shadow)); return g; }

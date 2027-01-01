@@ -6,7 +6,7 @@ const G2 = [
   ['tree', 'Grizzle has something to tell you, by the path', s => s.griz], ['tree', () => `Look for clues in the wood with Grizzle (${(SV.gc || []).length} of 4)`, s => closest([0, 1, 2, 3].filter(i => !(SV.gc || []).includes(i)).map(i => s['clue' + i]))], ['tree', 'Work out who it is, with Grizzle', s => s.griz],
   ['moon', () => SV.gp ? `Follow the little bat (${SV.gp} of 3)` : 'Find the bat in the Moonpetal Garden', s => s['perch' + Math.min(2, SV.gp || 0)]], ['moon', 'Talk to the little bat', s => s.perch2], ['tree', () => `Give back the missing music, and ask everybody to help (${(SV.gb || []).length} of 4)`, s => closest(Object.keys(LOST).filter(k => !(SV.gb || []).includes(k)).map(k => LOST[k].spot(s)))], ['tree', 'Make the Big Noise with Grizzle and Echo', s => s.griz],
 ];
-const storyStep = () => QUEST[SV.q] || G2[SV.g || 0], g2on = () => SV.q >= QUEST.length && (SV.g || 0) < G2.length;
+const storyStep = () => QUEST[SV.q] || (SAGA.mid() ? sagaStep() : G2[SV.g || 0] || sagaStep()), g2on = () => SV.q >= QUEST.length && (SV.g || 0) < G2.length;
 let buddy = null, echo = null, bats = null; const budP = V(0, 0, 0);
 function tale2Build(K) { // spots for the second story, chosen while a land is being built
   const { Z, S } = K; if (Z.id === 'tree') { S.griz = { x: 0, z: 26, y: 0 }; [[13, 33], [-25, 14], [28, -20], [-9, -27]].forEach(([x, z], i) => S['clue' + i] = clearSpot(Z, x, z, 3)); } if (Z.id === 'moon') [[-15, 24], [24, 14], [-10, -18]].forEach(([x, z], i) => { const d = S['perch' + i] = clearSpot(Z, x, z, 3.4), y = Z.h(d.x, d.z); K.deco.push(...at([P('tap', '#5a4a7a', 0, .9, 0, 1.3, 1.9, 1.3), P('cyl', '#8a78b8', 0, 1.86, 0, 1, .1, 1), P('sph', '#7ff0d8', .5, 1.1, .3, .3)], d.x, y, d.z)); Z.solids.push({ x: d.x, z: d.z, r: .6, top: y + 1.8 }); });
@@ -27,6 +27,7 @@ function tale2Actions(L) {
 const g2 = (n, msg) => { SV.g = n; save(); refresh(); hud(); sfx.win(); burst(me.p.x, me.p.y + 1.5, me.p.z, '#ffe066', 30, 5); if (msg) toast(msg, 4200); };
 async function grizTalk() {
   const g = SV.g || 0; if (g === 0) {
+    if (SAGA.mid()) return says(GN, 'You are helping the mushroom fairy. That is important. My thing can wait. I am very good at waiting.');
     await says(GN, 'You came! I did not know who else to ask.', 'Things are going missing. Bristle\'s bell. Mrs Flap\'s post horn. Dusty\'s big drum. Even Captain Squint\'s whistle. All the noisy things. The whole Tree has gone quiet.', 'And everybody looks at me. Because of last time. But it was not me! I have not taken anything. I have a clean tea towel and everything.');
     await talk(GN, 'You do believe me, don\'t you?', ['"Of course I do."', '"You said sorry, and you meant it. Yes."', '"Let us find out who it was, together."']); await says(GN, 'Really? ... Thank you. I have got something in my eye. It is a leaf.', 'I have a notebook, and half a pencil. Let us look for clues!'); return g2(1, 'Grizzle is coming with you. Look for clues in the wood.');
   }

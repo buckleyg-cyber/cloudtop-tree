@@ -37,7 +37,7 @@ function onward(at) { // the next island to hop to, so the arrow never points ov
 let prefer = ''; // 'story' when you would rather follow the story than help a neighbour
 const story = () => storyStep() && Z && !Z.room;
 function swapGoal() { if (busy || !playing) return; if (hunt) { hunt = null; hud(); return toast('You stop looking for the acorn.'); } if (seekT) { seekT = ''; hud(); return toast('You stop looking for the treasure.'); } if (!canSwap()) return; prefer = prefer ? '' : 'story'; hud(); sfx.page(); toast(prefer ? 'Now following the story.' : seasonGoal() ? `Now looking for the ${SEAS[SEASON].what}.` : 'Now helping the neighbours.'); }
-const canSwap = () => !!hunt || !!seekT || !!story() && !race && (!!seasonGoal() || !!wideGoal());
+const canSwap = () => !missionStep() && ( !!hunt || !!seekT || !!story() && !race && (!!seasonGoal() || !!wideGoal()));
 $('goal').addEventListener('click', swapGoal);
 let farT = 0; function farTick(dt) { // how far is it?
   if ((farT -= dt) > 0) return; farT = .25; const g = goal(), at = g && g.real || g && g.at, e = $('far'); if (!at || Z.room) { e.textContent = ''; return; } const d = Math.hypot(at.x - me.p.x, at.z - me.p.z), up = at.y - me.p.y; e.textContent = up > 6 && up > d ? `${Math.round(up)} steps up` : d < 5 ? up > 3 ? 'Look up!' : up < -4 ? 'Look down!' : 'Here!' : `${Math.round(d)} steps`;
@@ -56,12 +56,12 @@ function coachTick(dt) {
 
 // ---------- picture quality ----------
 // If the tablet is struggling, make the picture a little simpler, one notch at a time.
-const GK = 'cloudtop-picture', full = Math.min(devicePixelRatio || 1, 1.75), NOTCH = [[full, 1536, 1], [Math.min(full, 1.35), 1024, 1], [Math.min(full, 1), 1024, 2], [Math.min(full, 1), 0, 0], [.75, 0, 0]]; let notch = 0;
-function picture(n) { notch = clamp(n, 0, NOTCH.length - 1); const [d, s, every] = NOTCH[notch]; dpr = d; rd.setPixelRatio(d); sun.castShadow = !!s; if (s && sun.shadow.mapSize.x !== s) { sun.shadow.mapSize.set(s, s); sun.shadow.map?.dispose(); sun.shadow.map = null; } sun.shadow.autoUpdate = every < 2; resize(); slow = 0; frames = 0; try { localStorage.setItem(GK, notch); } catch { } }
+const GK = 'cloudtop-picture', full = Math.min(devicePixelRatio || 1, 1.75), NOTCH = [[Math.min(full, 1.5), 2048, 1], [Math.min(full, 1.35), 1024, 1], [Math.min(full, 1), 1024, 2], [Math.min(full, 1), 0, 0], [.75, 0, 0]]; let notch = 0;
+function picture(n) { notch = clamp(n, 0, NOTCH.length - 1); const [d, s, every] = NOTCH[notch]; gfxLevel(notch); dpr = d; rd.setPixelRatio(d); sun.castShadow = !!s; if (s && sun.shadow.mapSize.x !== s) { sun.shadow.mapSize.set(s, s); sun.shadow.map?.dispose(); sun.shadow.map = null; } sun.shadow.autoUpdate = every < 2; resize(); slow = 0; frames = 0; try { localStorage.setItem(GK, notch); } catch { } }
 function pictureTick(raw) { // 30 pictures a second (a tablet saving its battery) is fine. Slower than that is not.
   if (NOTCH[notch][2] === 2 && frames % 2) sun.shadow.needsUpdate = true; if (!playing || raw > .5 || ++frames < 120) return; slow = clamp(slow + (raw > .037 ? 1 : -.7), 0, 99); if (slow > 45 && notch < NOTCH.length - 1) picture(notch + 1);
 }
-try { const n = +localStorage.getItem(GK); if (n > 0) picture(n - 1); } catch { } // give it another chance each time
+let startPic = 0; try { const n = +localStorage.getItem(GK); if (n > 0) startPic = n - 1; } catch { } // give it another chance each time
 
 // ---------- where you were ----------
 let hereT = 0; function hereTick(dt) { if ((hereT -= dt) > 0 || Z.room || busy || slide || race || me.air > 0) return; hereT = 4; const s = me.safe; SV.at = [Z.id, +s.x.toFixed(1), +s.y.toFixed(2), +s.z.toFixed(1), +me.yaw.toFixed(2)]; save(); }

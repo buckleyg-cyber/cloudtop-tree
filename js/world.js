@@ -5,7 +5,7 @@ const wob = (x, z) => Math.sin(x * .13 + 1.7) * Math.cos(z * .11) + Math.sin(x *
 const sstep = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
 // Ground made of tiles, fine in the middle and coarser further out, so big lands stay quick to draw.
 function wideGround(R0, h, colour, inner = 64) {
-  const ax = [], g = new T.Group(); for (let v = 0; v < R0 + 34; v += v < inner ? 1.6 : 2.5) ax.push(v); const A = [...ax.slice(1).reverse().map(v => -v), ...ax], N = A.length - 1, per = Math.ceil(N / 6), H = A.map(x => A.map(z => h(x, z))), k = new T.Color(), C = A.map(() => []);
+  wideGround.colour = colour;  const ax = [], g = new T.Group(); for (let v = 0; v < R0 + 34; v += v < inner ? 1.6 : 2.5) ax.push(v); const A = [...ax.slice(1).reverse().map(v => -v), ...ax], N = A.length - 1, per = Math.ceil(N / 6), H = A.map(x => A.map(z => h(x, z))), k = new T.Color(), C = A.map(() => []);
   for (let I = 0; I < N; I += per) for (let J = 0; J < N; J += per) { const pos = [], col = []; for (let i = I; i < Math.min(N, I + per); i++) for (let j = J; j < Math.min(N, J + per); j++) for (const t of [[[i, j], [i, j + 1], [i + 1, j]], [[i, j + 1], [i + 1, j + 1], [i + 1, j]]]) { const x = (A[t[0][0]] + A[t[1][0]] + A[t[2][0]]) / 3, z = (A[t[0][1]] + A[t[1][1]] + A[t[2][1]]) / 3; const r = Math.hypot(x, z), soft_ = r > inner - 2; if (r > R0 + 34) continue; if (!soft_) k.set(colour(x, z, h(x, z))); const s = .96 + Math.random() * .07; for (const [a, b] of t) { if (soft_) k.set(C[a][b] ||= colour(A[a], A[b], H[a][b])); pos.push(A[a], H[a][b], A[b]); col.push(k.r * s, k.g * s, k.b * s); } }
     if (!pos.length) continue; const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); b.setAttribute('color', new T.Float32BufferAttribute(col, 3)); b.computeVertexNormals(); const m = new T.Mesh(b, flat); m.receiveShadow = true; g.add(m); }
   return g;
@@ -48,11 +48,11 @@ function barkMesh() {
 function buildZone(id) {
   const info = ZI[id], Z = { id, info, g: grp(), solids: [], plats: [], spots: {}, tick: [], occ: [], coins: [], acorns: [], finds: [], names: [], R: 62, h: () => 0 };
   const W = WIDE[id], O = W ? wideH(W) : () => 0, IN = (x, z) => W ? 1 - sstep(54, 74, Math.hypot(x, z)) : 1, WP = W ? W.paths : [];
-  const rnd = seeded({ tree: 11, sugar: 23, snow: 37, isles: 41, moon: 53 }[id] || 5), S = Z.spots, deco = [], glow = [], deck = [];
+  const rnd = seeded({ tree: 11, sugar: 23, snow: 37, isles: 41, moon: 53 }[id] || 5), S = Z.spots, deco = [], glow = [], deck = [], halos = []; Z.n = ++buildZone.n; wideGround.colour = null;
   const put = (parts, x, z, s = 1, r = 0, solid = 0, hgt = 5) => { const y = Z.h(x, z); deco.push(...at(parts, x, y - .08, z, s, r)); if (solid) Z.solids.push({ x, z, r: solid, top: y + hgt }); };
   const forest = (n, kinds, clear, w, r0, occ = 3) => { let t = 0; while (n > 0 && t++ < 5000) { const a = rnd() * PI * 2, d = r0 + Math.sqrt(rnd()) * (Z.R + 10 - r0), x = Math.cos(a) * d, z = Math.sin(a) * d; if (near(clear, x, z, 1.6) || Z.path && pathD(Z.path, x, z) < w || Z.h(x, z) < -.7 || Z.solids.some(s => Math.hypot(s.x - x, s.z - z) < s.r + 2.1)) continue; const s = .8 + rnd() * .6; put(kinds[Math.floor(rnd() * kinds.length)], x, z, s, rnd() * 6, .55 * s); Z.occ.push([x, Z.h(x, z) + occ * s, z, 1.7 * s]); n--; } };
   const scatter = (n, fn, clear = []) => { let t = 0; while (n > 0 && t++ < 4000) { const x = (rnd() - .5) * 2 * Z.R, z = (rnd() - .5) * 2 * Z.R; if (Math.hypot(x, z) > Z.R - 2 || near(clear, x, z, .4) || Z.h(x, z) < -.5 || Z.solids.some(s => Math.hypot(s.x - x, s.z - z) < s.r + .3)) continue; fn(x, z); n--; } };
-  const lamp = (x, z, r = 0, c = '#ffdf8a') => { put(PROPS.lamp(), x, z, 1, r, .25); glow.push(...at([P('sph', c, .5, 1.86, 0, .36, .42, .36)], x, Z.h(x, z), z, 1, r)); };
+  const lamp = (x, z, r = 0, c = '#ffdf8a') => { put(PROPS.lamp(), x, z, 1, r, .25); glow.push(...at([P('sph', c, .5, 1.86, 0, .36, .42, .36)], x, Z.h(x, z), z, 1, r)); halos.push([x + Math.cos(r) * .5, Z.h(x, z) + 1.86, z - Math.sin(r) * .5]); };
   const plat = (x, z, top, r, o = {}) => { const p = { x, z, top, r, safe: true, ...o }; Z.plats.push(p); return p; };
   const stool = (x, z, h, r, cap, o = {}) => { const g = Z.h(x, z); deco.push(P('tap', '#fbeedb', x, g + h / 2, z, r * .6, h, r * .6), P('half', cap, x, g + h - .52, z, r * 2, 1.04, r * 2), P('sph', '#fff6e4', x + r * .45, g + h - .07, z + .3, .5, .12, .5), P('sph', '#fff6e4', x - r * .4, g + h - .07, z - .4, .4, .12, .4)); return plat(x, z, g + h - .02, r * .92, o); };
 
@@ -155,7 +155,7 @@ function buildZone(id) {
     scatter(120, (x, z) => { const c = ['#7ff0d8', '#ff9ad0', '#9fb4ff', '#ffe08a'][Math.floor(rnd() * 4)], s = .5 + rnd() * .8; put([P('tap', '#d8dcff', 0, .5, 0, .3, 1, .3)], x, z, s); glow.push(...at([P('half', c, 0, .85, 0, 1.3, 1, 1.3)], x, Z.h(x, z) - .08, z, s)); }, [[0, 7, 8]]);
     scatter(26, (x, z) => { const c = FLOWERS[Math.floor(rnd() * 4)], s = 1 + rnd(), y = Z.h(x, z); put([P('cap', '#4a8a8a', 0, .9, 0, .14, 1.4, .14)], x, z, s, 0, .2); glow.push(...at([0, 1, 2, 3, 4, 5].map(i => P('sph', c, Math.cos(i * 1.05) * .5, 1.9, Math.sin(i * 1.05) * .5, .75, .2, .45, 0, -i * 1.05, .5)).concat(P('sph', '#fff', 0, 1.95, 0, .4)), x, y, z, s)); }, clear); [[3, 34, 0], [-4, 23, PI], [3, -20, 0], [-3, -26, PI]].forEach(a => lamp(...a, '#a8f0ff'));
   }
-  if (W) wideBuild(id, W, K);
+  if (W) wideBuild(id, W, K); if (id === 'lost') lostBuild(K);
   if (id === 'house') homeBuild(Z);
   else if (info.room !== undefined) {
     const n = info.room, [, wall, wood, acc] = ROOMS[n]; Z.R = 6.3; Z.room = 1; S.exit = { x: 0, z: 6.2, y: 0 }; S.keeper = { x: 0, z: -2.6 };
@@ -169,19 +169,19 @@ function buildZone(id) {
     if (n === 1) { for (const [a, c, k] of [[PI - .45, '#a8ecff', 'Butterfly'], [PI + .45, '#ffb890', 'Petal'], [PI + 1.35, '#c9a8ff', 'Dragonfly']]) { const x = Math.sin(a) * 5.8, z = Math.cos(a) * 5.8, w = makeWings(k, c); w.position.set(x, 2, z); w.rotation.y = a + PI; Z.g.add(w); R0([P('cyl', '#7c5039', 0, .9, 0, .14, 1.8, .14), P('cyl', '#7c5039', 0, .06, 0, 1, .12, 1), P('cap', acc, 0, 1.9, 0, .6, .6, .4)], a, 5.8); solid(a, .5, 5.8); } R0([P('cyl', '#a8744a', 0, .5, 0, 1.8, 1, 1.8), ...[0, 1, 2, 3].map(i => P('cyl', FLOWERS[i], Math.cos(i * 1.6) * .45, 1.15, Math.sin(i * 1.6) * .45, .4, .4, .4))], PI / 2, 4.4); solid(PI / 2, 1, 4.4); }
     if (n === 2) { for (const a of [PI - 1.3, PI - .52, PI + .52, PI + 1.3]) { const f = []; for (let s = 0; s < 3; s++) for (let i = 0; i < 9; i++) f.push(P('box', ['#e8405a', '#5a8ae0', '#ffd24a', '#6cc06a', '#b06ad0', '#f08a4a'][(i * 5 + s * 3) % 6], -1.05 + i * .26, .52 + s + (i % 3) * .03, 0, .2, .7 + i % 3 * .08, .46)); R0(shelf(f), a); solid(a, 1.1); } }
     if (n === 3) { for (const [a, r, c] of [[PI - .5, 1.3, '#f0c04a'], [PI + .5, 1, '#e8794a'], [PI + 1.1, .8, '#5fc0b0'], [PI - 1.1, .9, '#b48aff']]) { const gear = [P(new T.TorusGeometry(r * .8, r * .24, 8, 22), c, 0, 0, 0), P('cyl', c, 0, 0, 0, r * .5, .3, r * .5, PI / 2), ...[0, 1, 2].map(i => P('box', c, 0, 0, 0, r * 1.7, .16, .14, 0, 0, i * PI / 3)), ...[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => P('box', c, Math.cos(i * .628) * r * 1.05, Math.sin(i * .628) * r * 1.05, 0, .26, .26, .26, 0, 0, i * .628))], m = merge(gear, soft); m.position.set(Math.sin(a) * 6.9, 3 + r, Math.cos(a) * 6.9); m.rotation.order = 'YXZ'; m.rotation.y = a; Z.g.add(m); Z.tick.push(t => m.rotation.z = t * (r > 1 ? .5 : -.8)); } R0([P('box', '#a8744a', 0, .9, 0, 3, .2, 1.2), ...[-1.3, 1.3].map(x => P('box', '#8a5a3c', x, .45, 0, .16, .9, 1)), P('tap', '#d0d6e4', -.7, 1.3, 0, .5, .6, .5), P('half', '#ffd24a', .5, 1, 0, .8, 1, .8)], PI, 5.4); solid(PI, 1.4, 5.4); }
+    if (id === 'den') denBuild(K, deck, R0, solid);
   } else if (id !== 'tree') { const d = makeDoor('#ff7ab0', '#fff4c8'), y = Z.hh ? 0 : Z.h(S.exit.x, S.exit.z); d.position.set(S.exit.x, y, S.exit.z); d.rotation.y = PI + Math.sign(S.exit.x) * .4; const l = sprite('Back to the Tree', { h: .7 }); l.position.y = 4.9; d.add(l); Z.g.add(d); Z.solids.push({ x: S.exit.x, z: S.exit.z + .3, r: .9, bot: -5, top: y + 4 }); }
-  if (W) { ridesBuild(K); tale2Build(K); makeBuild(K); shopBuild(K); seasonBuild(K); }
+  if (W) { ridesBuild(K); tale2Build(K); makeBuild(K); shopBuild(K); seasonBuild(K); sagaBuild(K); if (id === 'tree') denDoor(K); }
   Z.top = (x, z, y = 999) => { let f = Z.h(x, z); for (const p of Z.plats) if (p.top <= y + .6 && p.top > f && Math.hypot(x - p.x, z - p.z) < p.r) f = p.top; return f; };
   for (const k in S) if (S[k].y === undefined) S[k].y = Z.top(S[k].x, S[k].z);
   for (const l of [Z.finds, Z.acorns]) for (const f of l) f[1] = Math.max(f[1], Z.top(f[0], f[2], f[1]) + 1);
   if (!Z.room && !Z.coins.length) scatter(W ? 120 : 46, (x, z) => { if (Math.hypot(x, z) < Z.R - 8 && (id !== 'tree' || Math.hypot(x, z) > 14)) Z.coins.push([x, Z.h(x, z) + .8, z]); });
   if (id === 'tree') STEPS.forEach((s, i) => { if (i % 2 === 0 && i !== 6) Z.coins.push([s.x, s.top + .9, s.z]); });
   if (deck.length) Z.g.add(merge(deck, soft)); if (deco.length) { const g = mergeChunks(deco, flat); Z.far = [...g.children]; Z.g.add(g); } if (glow.length) { const g = mergeChunks(glow, glowMat, false, 60); if (Z.far) Z.far.push(...g.children); Z.g.add(g); } for (const m of Z.far || []) m.geometry.computeBoundingSphere();
-  if (Z.water) { const w = new T.Mesh(new T.CircleGeometry(Z.water.r, 40).rotateX(-PI / 2), new T.MeshLambertMaterial({ color: Z.water.c, transparent: true, opacity: .8 })); w.position.set(Z.water.x, Z.water.y, Z.water.z); Z.g.add(w); }
+  if (Z.water) { const w = Z.water; Z.g.add(waterMesh(w.x, w.z, w.r, w.c, w.y, Z.h)); }
+  Z.colour = wideGround.colour; glimmer(Z, halos);
   // sky, stars and drifting motes
-  const sg = new T.SphereGeometry(280, 32, 20), sp = sg.attributes.position, sc = new Float32Array(sp.count * 3), [c0, c1, c2] = info.sky.map(c => new T.Color(c)), k = new T.Color();
-  for (let i = 0; i < sp.count; i++) { const y = sp.getY(i) / 280; y > .28 ? k.lerpColors(c1, c0, Math.min(1, (y - .28) / .5)) : k.lerpColors(c2, c1, Math.max(0, (y + .05) / .33)); sc.set([k.r, k.g, k.b], i * 3); }
-  sg.setAttribute('color', new T.BufferAttribute(sc, 3)); Z.sky = new T.Mesh(sg, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide, fog: false, depthWrite: false })); Z.sky.renderOrder = -2; Z.sky.frustumCulled = false; Z.g.add(Z.sky);
+  Z.sky = skyMesh(info); Z.g.add(Z.sky);
   if (info.stars) { const p = []; for (let i = 0; i < 500; i++) { const a = rnd() * 6.28, y = .12 + rnd() * .88, r = Math.sqrt(1 - y * y); p.push(Math.cos(a) * r * 250, y * 250, Math.sin(a) * r * 250); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); const m = new T.Mesh(new T.SphereGeometry(19, 28, 20), new T.MeshBasicMaterial({ color: '#fdf6dc', fog: false })); m.position.set(-50, 105, -215); Z.sky.add(new T.Points(g, new T.PointsMaterial({ color: '#fff', size: 1.8, sizeAttenuation: false, fog: false })), m); }
   const mp = []; for (let i = 0; i < 240; i++) mp.push((Math.random() - .5) * 50, Math.random() * 16, (Math.random() - .5) * 50); const mg = new T.BufferGeometry(); mg.setAttribute('position', new T.Float32BufferAttribute(mp, 3));
   Z.motes = new T.Points(mg, new T.PointsMaterial({ color: info.mote, size: info.snow ? .24 : .2, map: dotTex, depthWrite: false, transparent: true, opacity: .9 })); Z.motes.frustumCulled = false; Z.motes.visible = !Z.room; Z.g.add(Z.motes);
@@ -189,6 +189,7 @@ function buildZone(id) {
 }
 
 // ---------- the Whizzer: a long striped slide down the inside of the trunk ----------
+buildZone.n = 0;
 function buildSlide() {
   const pts = []; for (let i = 0; i <= 60; i++) { const t = i / 60, a = t * PI * 2 * 3.5; pts.push(new T.Vector3(Math.sin(a) * 24 + Math.sin(t * 21) * 3, 120 - t * 112 + Math.sin(t * 30) * 1.4, Math.cos(a) * 24)); }
   const curve = new T.CatmullRomCurve3(pts), g = new T.TubeGeometry(curve, 420, 2.6, 16).toNonIndexed(), p = g.attributes.position, c = new Float32Array(p.count * 3), k = new T.Color(), cols = ['#ff8fb8', '#ffc36a', '#ffec8a', '#a4ec9a', '#8fdcf4', '#c4a4ff']; const per = 16 * 6;
