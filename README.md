@@ -43,7 +43,7 @@ Knock on the green door with three little lights, at the foot of the Tree. It op
 
 ## The Land That Went Missing
 
-A longer story, for after the main one. Look for Button, the mushroom fairy in the toadstool hat. All the animals of the Tree vanish in one night, along with a whole land that nobody remembers, and a tall dark thing called the Shush is listening. Chapters one to three are here. The story so far is in the acorn menu. If Grizzle's story is half done, finish that first.
+A longer story, for after the main one. Look for Button, the mushroom fairy in the toadstool hat. All the animals of the Tree vanish in one night, along with a whole land that nobody remembers, and a tall dark thing called the Shush is listening. Chapters one to three are here. The **Story map** in the acorn menu shows every chapter of every story, tells you what has happened so far, and lets you play finished chapters of this one again. If Grizzle's story is half done, finish that first.
 
 ## Things to buy
 
@@ -68,6 +68,12 @@ Snow and lights from 1 December to 6 January, painted eggs around Easter, and pu
 ## Questions
 
 Over 80 topics across maths, English and general knowledge. Many are hands-on: turning a clock, paying with coins, sorting into baskets, building words from letters, sliding along a number line, colouring fractions, plotting coordinates and matching pairs. Every question allows two tries and explains the answer.
+
+## The garden, and a note for grown-ups
+
+Every sort of question is a plant in **My garden** (in the acorn menu, and in a flower bed near the Tree). Right answers make it grow. A tricky one turns thirsty and comes back a few questions later, then the next day, then a few days after that. Tap a thirsty plant to water it with one question.
+
+**For grown-ups** in the acorn menu has a short note on the week: how much was played, what is going well, what is still tricky, and something to talk about at tea. It never leaves the device.
 
 ## How it works
 

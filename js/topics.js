@@ -194,4 +194,6 @@ QB.make = (area, lv, short) => {
   const names = [...new Set(L.map(t => t[3]))], n = one(names), t = one(L.filter(t => t[3] === n)); last = [n, ...last].slice(0, 5); return { topic: n, ...t[4](l) };
 };
 QB.topics = TOPICS;
+// one question about a particular topic, or nothing if it does not suit this level
+QB.topic = (area, lv, short, name) => { const l = Math.max(0, Math.min(3, Math.round(lv))), L = TOPICS.filter(t => t[0] === area && t[3] === name && l >= t[1] && l <= t[2] && (!short || t[5])); if (L.length) return { topic: name, ...one(L)[4](l) }; for (let i = 0; i < 90; i++) { const q = base(area, l, short); if (q.topic === name) return q; } return null; };
 }
